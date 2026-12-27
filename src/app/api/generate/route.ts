@@ -6,7 +6,7 @@ export const runtime = "edge";
 
 // 使用专门的 DeepSeek SDK
 const deepseek = createDeepSeek({
-    apiKey: process.env.DEEPSEEK_API_KEY,
+  apiKey: process.env.DEEPSEEK_API_KEY,
 });
 
 // ====== Token-Based 积分计费 ======
@@ -15,366 +15,476 @@ const MIN_CREDIT_COST = 8;
 const TOKENS_PER_CREDIT = 40;
 
 function calculateCreditCost(totalTokens: number): number {
-    return Math.max(MIN_CREDIT_COST, Math.ceil(totalTokens / TOKENS_PER_CREDIT));
+  return Math.max(MIN_CREDIT_COST, Math.ceil(totalTokens / TOKENS_PER_CREDIT));
 }
 
 // AI 功能中文名映射
 const AI_OPTION_LABELS: Record<string, string> = {
-    continue: "继续写作",
-    improve: "改进写作",
-    fix: "修复语法",
-    shorter: "缩短文本",
-    longer: "扩展文本",
-    simplify: "简化文本",
-    emojify: "添加表情",
-    complete_sentence: "补全句子",
-    summarize: "总结",
-    translate: "翻译",
-    adjust_tone: "更改语气",
-    zap: "自定义指令",
+  continue: "继续写作",
+  improve: "改进写作",
+  fix: "修复语法",
+  shorter: "缩短文本",
+  longer: "扩展文本",
+  simplify: "简化文本",
+  emojify: "添加表情",
+  complete_sentence: "补全句子",
+  summarize: "总结",
+  translate: "翻译",
+  adjust_tone: "更改语气",
+  zap: "自定义指令",
+  verify_derivation: "推导等价性验算",
+  check_dimensions: "量纲与符号核查",
+  expand_derivation: "补全中间推导步骤",
 };
 
 // Edge 兼容的 Supabase Client（从 request cookies 读取）
 function createSupabaseEdgeClient(req: Request) {
-    return createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-            cookies: {
-                getAll() {
-                    const cookieHeader = req.headers.get("cookie") || "";
-                    return cookieHeader.split(";").map((c) => {
-                        const [name, ...rest] = c.trim().split("=");
-                        return { name, value: rest.join("=") };
-                    }).filter((c) => c.name);
-                },
-                setAll() {
-                    // Edge 函数中不设置 cookie
-                },
-            },
-        }
-    );
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          const cookieHeader = req.headers.get("cookie") || "";
+
+          return cookieHeader
+            .split(";")
+            .map((c) => {
+              const [name, ...rest] = c.trim().split("=");
+
+              return { name, value: rest.join("=") };
+            })
+            .filter((c) => c.name);
+        },
+        setAll() {
+          // Edge 函数中不设置 cookie
+        },
+      },
+    },
+  );
 }
 
 export async function POST(req: Request): Promise<Response> {
-    console.log("[API Generate] 开始处理请求");
+  console.log("[API Generate] 开始处理请求");
 
-    // 检查 API Key 是否配置
-    const apiKey = process.env.DEEPSEEK_API_KEY;
-    console.log("[API Generate] DEEPSEEK_API_KEY 存在:", !!apiKey);
+  // 检查 API Key 是否配置
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+  console.log("[API Generate] DEEPSEEK_API_KEY 存在:", Boolean(apiKey));
 
-    if (!apiKey || apiKey === "") {
-        console.log("[API Generate] 错误: 缺少 DEEPSEEK_API_KEY");
-        return new Response("缺少 DEEPSEEK_API_KEY - 请在 .env.local 中添加。", {
-            status: 400,
-        });
+  if (!apiKey || apiKey === "") {
+    console.log("[API Generate] 错误: 缺少 DEEPSEEK_API_KEY");
+
+    return new Response("缺少 DEEPSEEK_API_KEY - 请在 .env.local 中添加。", {
+      status: 400,
+    });
+  }
+
+  // ====== 余额预检流程 ======
+  const supabase = createSupabaseEdgeClient(req);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return new Response("请先登录", { status: 401 });
+
+  // 预检余额与学者等级权限
+  const [creditRes, profileRes] = await Promise.all([
+    supabase
+      .from("user_credits")
+      .select("balance")
+      .eq("user_id", user.id)
+      .single(),
+    supabase.from("profiles").select("vip_level").eq("id", user.id).single(),
+  ]);
+
+  const creditData = creditRes.data;
+  const userVipLevel = profileRes.data?.vip_level ?? 1;
+
+  // 无积分记录或余额不足时拒绝（注册奖励由数据库触发器发放，
+  // 老用户补发已由 20260228 迁移处理，此处不再以用户会话铸造积分）
+  if (!creditData || creditData.balance < MIN_CREDIT_COST) {
+    return Response.json(
+      { error: "INSUFFICIENT_CREDITS", balance: creditData?.balance ?? 0 },
+      { status: 402, headers: { "Content-Type": "application/json" } },
+    );
+  }
+
+  try {
+    const body = await req.json();
+    console.log("[API Generate] 请求 body:", JSON.stringify(body));
+
+    // useCompletion 发送 prompt 在顶层，option 和 command 在 body 中
+    const prompt = body.prompt || "";
+    const option = body.option || "zap";
+    const command = body.command || "";
+    const requestedThinking = Boolean(
+      body.thinking || body.mode === "thinking",
+    );
+    // 学者等级 Lv4+ 专享深度推理推演通道
+    const isThinking = requestedThinking && userVipLevel >= 4;
+
+    if (requestedThinking && userVipLevel < 4) {
+      console.warn(
+        `[API Generate] 用户 ${user.id} (学者等级 Lv${userVipLevel}) 尝试调用深度推理思考链，已安全降级为极速模式`,
+      );
     }
 
-    // ====== 余额预检流程 ======
-    const supabase = createSupabaseEdgeClient(req);
-    const { data: { user } } = await supabase.auth.getUser();
+    console.log("[API Generate] prompt:", prompt);
+    console.log("[API Generate] option:", option);
+    console.log("[API Generate] command:", command);
+    console.log(
+      "[API Generate] isThinking:",
+      isThinking,
+      `(用户等级: Lv${userVipLevel})`,
+    );
 
-    if (!user) {
-        return new Response("请先登录", { status: 401 });
+    let messages: { role: "system" | "user"; content: string }[];
+
+    switch (option) {
+      case "continue": {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，根据上下文继续撰写文本。" +
+              "优先考虑后面的内容而不是开头。" +
+              "将回复限制在 200 字符以内，但确保构成完整的句子。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: prompt,
+          },
+        ];
+        break;
+      }
+
+      case "improve": {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，负责改进现有文本。" +
+              "将回复限制在 200 字符以内，但确保构成完整的句子。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: `需要改进的文本是：${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "shorter": {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，负责缩短现有文本。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: `需要缩短的文本是：${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "longer": {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，负责扩展现有文本。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: `需要扩展的文本是：${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "fix": {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，负责修复现有文本中的语法和拼写错误。" +
+              "将回复限制在 200 字符以内，但确保构成完整的句子。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: `需要修复的文本是：${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "simplify": {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，负责将现有文本简化为更易懂的语言。" +
+              "使内容更通俗易懂，适合更广泛的读者。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: `需要简化的文本是：${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "emojify": {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，负责在现有文本中添加适当的表情符号。" +
+              "保持原有意思不变，只是增加趣味性和视觉吸引力。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: `需要添加表情符号的文本是：${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "complete_sentence": {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，负责补全用户未完成的句子。" +
+              "根据上下文逻辑自然地完成句子。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: `需要补全的文本是：${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "summarize": {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，负责总结现有文本的核心内容。" +
+              "提供简洁明了的摘要。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: `需要总结的文本是：${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "translate": {
+        messages = [
+          {
+            role: "system",
+            content:
+              `你是一个专业的翻译助手。请将以下文本翻译成 ${command}。` +
+              "保持原文的语气和风格。" +
+              "仅输出翻译后的结果，不要包含额外的解释。",
+          },
+          {
+            role: "user",
+            content: `${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "adjust_tone": {
+        messages = [
+          {
+            role: "system",
+            content:
+              `你是一个 AI 写作助手，负责调整现有文本的语气为 ${command} 风格。` +
+              "重写文本以匹配指定的语气，同时保持原意不变。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: `需要调整语气的文本是：${prompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "verify_derivation": {
+        const mathPrompt = typeof prompt === "string" ? prompt : "";
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一位严谨的数学与理论物理推导验算专家。请逐行检查用户给定数学推导的上下步等价性、代数/微积分变形依据、正负号、分母非零及收敛边界条件。使用中文并配合标准 LaTeX（行内 $...$，块级 $$...$$）输出简明核查结论与必要修正。",
+          },
+          {
+            role: "user",
+            content: `请验算以下公式或推导的上下步等价性：\n${mathPrompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "check_dimensions": {
+        const mathPrompt = typeof prompt === "string" ? prompt : "";
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一位理论物理与数学符号一致性审查专家。请提取公式中涉及的物理量、常数、矩阵或张量与算子，核查等号两端及加减项的量纲（或维度/阶数）是否一致，并指出任何未定义符号或指标冲突。使用中文与标准 LaTeX（$...$ / $$...$$）输出。",
+          },
+          {
+            role: "user",
+            content: `请核查以下公式的量纲、维度与符号一致性：\n${mathPrompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "expand_derivation": {
+        const mathPrompt = typeof prompt === "string" ? prompt : "";
+        messages = [
+          {
+            role: "system",
+            content: String.raw`你是一位学术论文数学推导补全助手。请识别用户选中推导中被跳过的中间演算步骤，逐行展开并补充过渡等式与变换依据，使用标准 LaTeX（推荐在 $$...$$ 中使用 \begin{aligned}...\end{aligned}）输出，便于直接插入正文。`,
+          },
+          {
+            role: "user",
+            content: `请补全以下数学推导中省略的中间步骤：\n${mathPrompt}`,
+          },
+        ];
+        break;
+      }
+
+      case "zap":
+      default: {
+        messages = [
+          {
+            role: "system",
+            content:
+              "你是一个 AI 写作助手，根据提示生成文本。" +
+              "你接收用户输入和操作文本的指令。" +
+              "适当时使用 Markdown 格式。",
+          },
+          {
+            role: "user",
+            content: command
+              ? `对于这段文本：${prompt}。你需要执行的指令是：${command}`
+              : prompt,
+          },
+        ];
+        break;
+      }
     }
 
-    // 预检余额与学者等级权限
-    const [creditRes, profileRes] = await Promise.all([
-        supabase
-            .from("user_credits")
-            .select("balance")
-            .eq("user_id", user.id)
-            .single(),
-        supabase
-            .from("profiles")
-            .select("vip_level")
-            .eq("id", user.id)
-            .single(),
-    ]);
+    console.log(
+      "[API Generate] 准备调用 DeepSeek API，messages:",
+      JSON.stringify(messages),
+    );
 
-    const creditData = creditRes.data;
-    const userVipLevel = profileRes.data?.vip_level ?? 1;
+    const optionLabel = AI_OPTION_LABELS[option] || option;
+    const userId = user.id;
 
-    // 无积分记录或余额不足时拒绝（注册奖励由数据库触发器发放，
-    // 老用户补发已由 20260228 迁移处理，此处不再以用户会话铸造积分）
-    if (!creditData || creditData.balance < MIN_CREDIT_COST) {
-        return new Response(
-            JSON.stringify({ error: "INSUFFICIENT_CREDITS", balance: creditData?.balance ?? 0 }),
-            { status: 402, headers: { "Content-Type": "application/json" } }
+    const result = streamText({
+      model: deepseek("deepseek-v4-flash"),
+      providerOptions: {
+        deepseek: {
+          thinking: { type: isThinking ? "enabled" : "disabled" },
+        },
+      },
+      messages,
+      temperature: isThinking ? 0.6 : 0.7,
+      onFinish: async ({ usage }) => {
+        // 流完成后根据实际 token 用量扣费
+        const totalTokens =
+          usage?.totalTokens ||
+          (usage?.inputTokens || 0) + (usage?.outputTokens || 0);
+        const creditCost = calculateCreditCost(totalTokens);
+        const modeSuffix = isThinking ? " (深度推理)" : "";
+
+        console.log(
+          `[API Generate] Token 用量: input=${usage?.inputTokens}, output=${usage?.outputTokens}, total=${totalTokens}`,
         );
-    }
+        console.log(
+          `[API Generate] 积分消耗: ${creditCost} (功能: ${optionLabel}${modeSuffix})`,
+        );
 
-    try {
-        const body = await req.json();
-        console.log("[API Generate] 请求 body:", JSON.stringify(body));
-
-        // useCompletion 发送 prompt 在顶层，option 和 command 在 body 中
-        const prompt = body.prompt || "";
-        const option = body.option || "zap";
-        const command = body.command || "";
-        const requestedThinking = Boolean(body.thinking || body.mode === "thinking");
-        // 学者等级 Lv4+ 专享深度推理推演通道
-        const isThinking = requestedThinking && userVipLevel >= 4;
-
-        if (requestedThinking && userVipLevel < 4) {
-            console.warn(`[API Generate] 用户 ${user.id} (学者等级 Lv${userVipLevel}) 尝试调用深度推理思考链，已安全降级为极速模式`);
-        }
-
-        console.log("[API Generate] prompt:", prompt);
-        console.log("[API Generate] option:", option);
-        console.log("[API Generate] command:", command);
-        console.log("[API Generate] isThinking:", isThinking, "(用户等级: Lv" + userVipLevel + ")");
-
-        let messages: { role: "system" | "user"; content: string }[];
-
-        switch (option) {
-            case "continue":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，根据上下文继续撰写文本。" +
-                            "优先考虑后面的内容而不是开头。" +
-                            "将回复限制在 200 字符以内，但确保构成完整的句子。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: prompt,
-                    },
-                ];
-                break;
-            case "improve":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，负责改进现有文本。" +
-                            "将回复限制在 200 字符以内，但确保构成完整的句子。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: `需要改进的文本是：${prompt}`,
-                    },
-                ];
-                break;
-            case "shorter":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，负责缩短现有文本。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: `需要缩短的文本是：${prompt}`,
-                    },
-                ];
-                break;
-            case "longer":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，负责扩展现有文本。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: `需要扩展的文本是：${prompt}`,
-                    },
-                ];
-                break;
-            case "fix":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，负责修复现有文本中的语法和拼写错误。" +
-                            "将回复限制在 200 字符以内，但确保构成完整的句子。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: `需要修复的文本是：${prompt}`,
-                    },
-                ];
-                break;
-            case "simplify":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，负责将现有文本简化为更易懂的语言。" +
-                            "使内容更通俗易懂，适合更广泛的读者。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: `需要简化的文本是：${prompt}`,
-                    },
-                ];
-                break;
-            case "emojify":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，负责在现有文本中添加适当的表情符号。" +
-                            "保持原有意思不变，只是增加趣味性和视觉吸引力。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: `需要添加表情符号的文本是：${prompt}`,
-                    },
-                ];
-                break;
-            case "complete_sentence":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，负责补全用户未完成的句子。" +
-                            "根据上下文逻辑自然地完成句子。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: `需要补全的文本是：${prompt}`,
-                    },
-                ];
-                break;
-            case "summarize":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，负责总结现有文本的核心内容。" +
-                            "提供简洁明了的摘要。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: `需要总结的文本是：${prompt}`,
-                    },
-                ];
-                break;
-            case "translate":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            `你是一个专业的翻译助手。请将以下文本翻译成 ${command}。` +
-                            "保持原文的语气和风格。" +
-                            "仅输出翻译后的结果，不要包含额外的解释。",
-                    },
-                    {
-                        role: "user",
-                        content: `${prompt}`,
-                    },
-                ];
-                break;
-            case "adjust_tone":
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            `你是一个 AI 写作助手，负责调整现有文本的语气为 ${command} 风格。` +
-                            "重写文本以匹配指定的语气，同时保持原意不变。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: `需要调整语气的文本是：${prompt}`,
-                    },
-                ];
-                break;
-            case "zap":
-            default:
-                messages = [
-                    {
-                        role: "system",
-                        content:
-                            "你是一个 AI 写作助手，根据提示生成文本。" +
-                            "你接收用户输入和操作文本的指令。" +
-                            "适当时使用 Markdown 格式。",
-                    },
-                    {
-                        role: "user",
-                        content: command ? `对于这段文本：${prompt}。你需要执行的指令是：${command}` : prompt,
-                    },
-                ];
-                break;
-        }
-
-        console.log("[API Generate] 准备调用 DeepSeek API，messages:", JSON.stringify(messages));
-
-        const optionLabel = AI_OPTION_LABELS[option] || option;
-        const userId = user.id;
-
-        const result = streamText({
-            model: deepseek("deepseek-v4-flash"),
-            providerOptions: {
-                deepseek: {
-                    thinking: { type: isThinking ? "enabled" : "disabled" },
-                },
+        try {
+          const { data: deductResult, error: deductError } = await supabase.rpc(
+            "deduct_user_credits",
+            {
+              p_user_id: userId,
+              p_amount: creditCost,
+              p_description: `Ask AI · ${optionLabel}${modeSuffix}`,
+              p_metadata: {
+                option,
+                option_label: optionLabel,
+                thinking_mode: isThinking,
+                user_level: userVipLevel,
+                input_tokens: usage?.inputTokens || 0,
+                output_tokens: usage?.outputTokens || 0,
+                total_tokens: totalTokens,
+                credit_cost: creditCost,
+              },
             },
-            messages,
-            temperature: isThinking ? 0.6 : 0.7,
-            onFinish: async ({ usage }) => {
-                // 流完成后根据实际 token 用量扣费
-                const totalTokens = usage?.totalTokens || ((usage?.inputTokens || 0) + (usage?.outputTokens || 0));
-                const creditCost = calculateCreditCost(totalTokens);
-                const modeSuffix = isThinking ? " (深度推理)" : "";
+          );
 
-                console.log(`[API Generate] Token 用量: input=${usage?.inputTokens}, output=${usage?.outputTokens}, total=${totalTokens}`);
-                console.log(`[API Generate] 积分消耗: ${creditCost} (功能: ${optionLabel}${modeSuffix})`);
+          if (deductError) {
+            console.error("[API Generate] 后置扣费 RPC 错误:", deductError);
+          } else {
+            const res = deductResult as {
+              success: boolean;
+              new_balance?: number;
+              error?: string;
+            };
 
-                try {
-                    const { data: deductResult, error: deductError } = await supabase.rpc(
-                        "deduct_user_credits",
-                        {
-                            p_user_id: userId,
-                            p_amount: creditCost,
-                            p_description: `Ask AI · ${optionLabel}${modeSuffix}`,
-                            p_metadata: {
-                                option,
-                                option_label: optionLabel,
-                                thinking_mode: isThinking,
-                                user_level: userVipLevel,
-                                input_tokens: usage?.inputTokens || 0,
-                                output_tokens: usage?.outputTokens || 0,
-                                total_tokens: totalTokens,
-                                credit_cost: creditCost,
-                            },
-                        }
-                    );
+            if (res.success) {
+              console.log(
+                "[API Generate] 后置扣费成功, 剩余:",
+                res.new_balance,
+              );
+            } else {
+              console.error("[API Generate] 后置扣费失败:", res.error);
+            }
+          }
+        } catch (error) {
+          console.error("[API Generate] 后置扣费异常:", error);
+        }
+      },
+    });
 
-                    if (deductError) {
-                        console.error("[API Generate] 后置扣费 RPC 错误:", deductError);
-                    } else {
-                        const res = deductResult as { success: boolean; new_balance?: number; error?: string };
-                        if (res.success) {
-                            console.log("[API Generate] 后置扣费成功, 剩余:", res.new_balance);
-                        } else {
-                            console.error("[API Generate] 后置扣费失败:", res.error);
-                        }
-                    }
-                } catch (err) {
-                    console.error("[API Generate] 后置扣费异常:", err);
-                }
-            },
-        });
+    console.log("[API Generate] streamText 调用成功，返回流响应");
 
-        console.log("[API Generate] streamText 调用成功，返回流响应");
-        return result.toTextStreamResponse();
-    } catch (error) {
-        console.error("[API Generate] 错误详情:", error);
-        console.error("[API Generate] 错误类型:", typeof error);
-        console.error("[API Generate] 错误消息:", error instanceof Error ? error.message : String(error));
-        return new Response("处理请求时发生错误: " + (error instanceof Error ? error.message : String(error)), { status: 500 });
-    }
+    return result.toTextStreamResponse();
+  } catch (error) {
+    console.error("[API Generate] 错误详情:", error);
+    console.error("[API Generate] 错误类型:", typeof error);
+    console.error(
+      "[API Generate] 错误消息:",
+      error instanceof Error ? error.message : String(error),
+    );
+
+    return new Response(
+      `处理请求时发生错误: ${error instanceof Error ? error.message : String(error)}`,
+      { status: 500 },
+    );
+  }
 }
