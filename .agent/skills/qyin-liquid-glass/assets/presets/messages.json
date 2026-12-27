@@ -1,0 +1,28 @@
+{
+  "schema": 3,
+  "defaults": {
+    "reflection": "soft"
+  },
+  "scenes": {
+    "chat": {
+      "defaults": {
+        "ambient": true
+      },
+      "groups": {
+        "surface": {
+          "material": 0.82,
+          "glint": false
+        }
+      },
+      "items": {
+        "send": {
+          "type": "button",
+          "style": {
+            "material": 0.12,
+            "reflection": "crystal"
+          }
+        }
+      }
+    }
+  }
+}

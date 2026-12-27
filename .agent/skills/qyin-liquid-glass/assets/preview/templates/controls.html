@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- Qyin Liquid Glass · Copyright (c) 2026 Qyin24 · MIT -->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>控件预览 · 青音</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg,#131f36);color:var(--fg,white);font:16px/1.5 system-ui,sans-serif}
+main{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:32px 18px}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+article{width:min(100%,420px);display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:clamp(16px,5vw,28px);border-radius:32px;overflow-wrap:anywhere}
+header{font-size:12px;letter-spacing:.14em;opacity:.8}
+h1{margin:0;font-size:clamp(25px,5vw,38px);letter-spacing:.03em;text-wrap:balance}
+button,select{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+button{border-radius:50px;min-height:48px}
+#act{padding:12px 36px;margin:14px auto;min-width:100px;font-weight:600}
+[aria-pressed=true],nav [aria-current=true]{color:var(--qg-accent)}
+nav{display:flex;align-items:center;min-height:60px;padding:6px}
+nav button{min-width:0;flex:1;padding:0 3px;overflow-wrap:anywhere}
+label{display:flex;align-items:center;justify-content:space-between;gap:14px}
+label:first-of-type{display:grid;grid-template-columns:auto minmax(60px,1fr) 3em}
+output{text-align:right;font-variant-numeric:tabular-nums}
+footer{display:flex;gap:8px;margin-top:18px}
+select{border:1px solid currentColor;padding:9px 14px;border-radius:22px;font-size:14px;flex:1;min-width:0}
+option{color:var(--fg);background:var(--bg)}
+</style>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main><article>
+  <header>青音 · 独立交互预览</header>
+  <h1></h1>
+  <button id="act" type="button" aria-pressed="false"><span data-qg-glyph></span></button>
+  <nav aria-label="切换"></nav>
+  <label><span id="rangeName"></span><input id="amount" type="range" value="62"><output for="amount">62%</output></label>
+  <label><span id="toggleName"></span><input id="loop" role="switch" type="checkbox"></label>
+  <footer>
+    <select aria-label="反光" id="reflection"><option value="soft">柔和</option><option value="subtle">微光</option><option value="crystal">晶莹</option></select>
+    <select aria-label="显现方式" id="appearance"><option value="persistent">常驻显示</option><option value="interaction">交互时显现</option></select>
+  </footer>
+</article></main>
+<!-- qyin:runtime -->
+<script>
+(function(){
+  'use strict';
+  const cfg={title:'我的项目',button:'收藏',tabs:['推荐','最近','喜欢'],slider:'音量',toggle:'循环播放',
+    background:'#10233c',foreground:'#ffffff',accent:'#99f1e5',reflection:'soft',appearance:'persistent',
+    .../* qyin:settings */{}};
+  const $=selector=>document.querySelector(selector), styles=document.documentElement.style;
+  styles.setProperty('--bg',cfg.background);
+  styles.setProperty('--fg',cfg.foreground);
+  styles.setProperty('--qg-accent',cfg.accent);
+  $('h1').textContent=cfg.title;
+  $('#act span').textContent=cfg.button;
+  $('#rangeName').textContent=cfg.slider;
+  $('#toggleName').textContent=cfg.toggle;
+  const scene=$('#scene'),ctx=scene.getContext('2d'),pic=new Image();
+  function paint(){
+    const rate=Math.min(2,devicePixelRatio||1),w=scene.width=innerWidth*rate,h=scene.height=innerHeight*rate;
+    ctx.fillStyle=cfg.background;ctx.fillRect(0,0,w,h);
+    if(pic.naturalWidth){
+      const k=Math.max(w/pic.naturalWidth,h/pic.naturalHeight);
+      const x=pic.naturalWidth*k,y=pic.naturalHeight*k;
+      ctx.drawImage(pic,(w-x)/2,(h-y)/2,x,y);
+      ctx.fillStyle=cfg.background+'66';ctx.fillRect(0,0,w,h);
+    }else{
+      const glow=ctx.createRadialGradient(w*.2,h*.3,0,w*.2,h*.3,.68*h);
+      glow.addColorStop(0,cfg.accent+'4a');glow.addColorStop(1,cfg.accent+'00');
+      ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+      ctx.lineWidth=rate;ctx.strokeStyle=cfg.foreground+'27';
+      for(let i=0;i<21;i++){
+        ctx.beginPath();ctx.moveTo(0,h*.7+i*11*rate);
+        ctx.bezierCurveTo(w*.46,h*.6+i*9*rate,w*.51,h*.32+i*16*rate,w,h*.16+i*10*rate);ctx.stroke();
+      }
+    }
+    QyinGlass.refresh();
+  }
+  if(cfg.image){pic.onload=paint;pic.src=cfg.image}
+  for(const [i,text] of cfg.tabs.entries()){
+    const b=document.createElement('button');b.textContent=text;b.type='button';b.dataset.qgTab='';
+    b.setAttribute('aria-current',String(!i));
+    b.onclick=()=>{for(const t of $('nav').querySelectorAll('button'))t.setAttribute('aria-current',String(t===b))};
+    $('nav').append(b);
+  }
+  $('#act').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(e.currentTarget.getAttribute('aria-pressed')!=='true'));
+  $('#amount').oninput=e=>$('output').textContent=e.target.value+'%';
+  for(const key of ['reflection','appearance']){
+    const select=$('#'+key);select.value=cfg[key];
+    select.onchange=()=>QyinGlass.configure({[key]:select.value});
+  }
+  paint();addEventListener('resize',paint);
+  QyinGlass.configure({backdrop:scene,reflection:cfg.reflection,appearance:cfg.appearance,accent:cfg.accent});
+  QyinGlass.surface('article',{material:.9});
+  QyinGlass.button('#act',{material:cfg.material??.08});QyinGlass.tabs('nav',{keyboard:true});QyinGlass.slider('#amount');QyinGlass.switch('#loop');
+})();
+</script>
+</html>

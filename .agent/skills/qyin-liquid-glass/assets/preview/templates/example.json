@@ -1,0 +1,16 @@
+{
+  "title": "风铃音乐",
+  "button": "收藏",
+  "tabs": [
+    "精选",
+    "歌单",
+    "电台"
+  ],
+  "slider": "音量",
+  "toggle": "单曲循环",
+  "background": "#201338",
+  "foreground": "#ffffff",
+  "accent": "#d4c0ff",
+  "reflection": "soft",
+  "appearance": "persistent"
+}

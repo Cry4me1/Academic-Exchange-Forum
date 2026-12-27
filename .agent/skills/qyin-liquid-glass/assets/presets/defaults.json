@@ -1,0 +1,184 @@
+{
+  "version": "3.0.0",
+  "defaults": {
+    "tabMode": "smooth",
+    "tabIconScale": 1.18,
+    "tabTextScale": 1.08,
+    "tabMask": true,
+    "tabAccent": true,
+    "contentMotion": "auto",
+    "reflection": "soft",
+    "appearance": "persistent",
+    "quality": "auto",
+    "theme": "auto",
+    "clarity": 0,
+    "smoothing": 0,
+    "thickness": 1,
+    "frost": 1,
+    "opacity": 1,
+    "refraction": 1,
+    "elasticity": 1,
+    "stretch": 1,
+    "follow": 1,
+    "release": 1,
+    "reduceMotion": false,
+    "highlight": true,
+    "shine": 1,
+    "damping": 1,
+    "ambient": true,
+    "glint": true,
+    "nesting": "blend"
+  },
+  "choices": [
+    {
+      "id": 1,
+      "name": "自然融合",
+      "tabMode": "smooth",
+    "tabIconScale": 1.18,
+    "tabTextScale": 1.08,
+    "tabMask": true,
+    "tabAccent": true,
+    "contentMotion": "auto",
+    "reflection": "soft",
+      "primary": "persistent",
+      "secondary": "interaction"
+    },
+    {
+      "id": 2,
+      "name": "低调微光",
+      "reflection": "subtle",
+      "primary": "interaction",
+      "secondary": "interaction"
+    },
+    {
+      "id": 3,
+      "name": "晶莹通透",
+      "reflection": "crystal",
+      "primary": "persistent",
+      "secondary": "interaction"
+    }
+  ],
+  "reflection": {
+    "soft": {
+      "shader": 1,
+      "layered": 0.56
+    },
+    "subtle": {
+      "shader": 2,
+      "layered": 0.29
+    },
+    "crystal": {
+      "shader": 0,
+      "layered": 1
+    }
+  },
+  "components": {
+    "button": {
+      "appearance": "persistent",
+      "compact": "interaction"
+    },
+    "tabs": {
+      "appearance": "persistent",
+      "inset": 6
+    },
+    "slider": {
+      "appearance": "persistent",
+      "width": 42,
+      "height": 29
+    },
+    "switch": {
+      "appearance": "persistent",
+      "width": 58,
+      "height": 34
+    },
+    "surface": {
+      "material": 0.82,
+      "appearance": "persistent",
+      "glint": true
+    }
+  },
+  "motion": {
+    "units": "spring angular frequency and damping ratio",
+    "press": [
+      28,
+      0.78
+    ],
+    "drag": [
+      37,
+      0.78
+    ],
+    "impulse": [
+      32,
+      0.325
+    ],
+    "tapRelease": [
+      20,
+      0.59
+    ],
+    "tapThreshold": 0.71,
+    "maxDisplacement": 0.19,
+    "nonlinearGain": 2.4,
+    "tabsDrag": [
+      39,
+      0.86
+    ],
+    "tabsRelease": [
+      17.8,
+      0.85
+    ],
+    "tabsCancel": [
+      23,
+      0.85
+    ],
+    "speed": [
+      41,
+      0.9
+    ],
+    "settle": [
+      18.5,
+      0.72
+    ],
+    "settleDistance": 0.105,
+    "settleSpeed": 2.8,
+    "sliderDrag": [
+      55,
+      0.92
+    ],
+    "switchRelease": [
+      27,
+      0.82
+    ],
+    "maxTimeStep": 0.004166666666666667
+  },
+  "ranges": {
+    "normalized": [
+      0,
+      2
+    ],
+    "release": [
+      0.35,
+      2
+    ],
+    "follow": [
+      0.35,
+      2
+    ],
+    "material": [
+      0,
+      1
+    ],
+    "damping": [
+      0.65,
+      1.5
+    ]
+  },
+  "materials": {
+    "water": 0,
+    "matte": 1
+  },
+  "coverage": [
+    "accent",
+    "balanced",
+    "full"
+  ]
+}

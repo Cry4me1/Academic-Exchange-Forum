@@ -41,3 +41,10 @@ trigger: always_on
 ### 6. 核心行动点（Primary CTA）质感升级
 - **【严禁】** 核心发布、提交或保存按钮采用平面死黑方块。
 - **【强制】** 升级为黑曜石液态玻璃（Light: `bg-zinc-950/85 hover:bg-zinc-900/95 shadow-[0_4px_16px_-2px_rgba(0,0,0,0.28),inset_0_1px_1px_rgba(255,255,255,0.38)]`）与白月光晶体（Dark: `dark:bg-white/90 dark:text-zinc-950`），配置极细物理透光顶缝与 `motion.div` 触觉回弹。
+
+### 7. 规则优先级仲裁表
+当外部参考或不同技能冲突时，按从高到低裁决：
+- **P1（最高）**：Apple Liquid Glass 光学与几何法则（本文件 1–6 条：`border-0`、`rounded-full`/`rounded-2xl`–`3xl`、零布局跳动 `font-medium`、消融光缝）。
+- **P2**：Emil Kowalski 物理动效体系与 `src/lib/motion-tokens.ts`（`MOTION_SPRINGS`、120fps `--mouse-x`/`--mouse-y`、禁止高频界面冗余动画）。
+- **P3**：Anti-Slop 构图与排版密度（`anti-slop-editorial`）：避免三等分均质卡片墙，优先 12 列非对称 Bento / 主锚点布局；遵守 60-30-10 配色律（60% 中性底 / 30% 磨砂玻璃 / 10% 单色微光）与 WCAG AA（≥ 4.5:1）；长文行宽 `65ch–72ch`、中文行高 `1.8`。
+- **P4（受限作用域）**：展示页滚动动效（`showcase-scroll-motion`）：仅限 `/`、`/annual-2026`、`/updates` 使用合成层滚动驱动动效，尊重 `prefers-reduced-motion`；严禁在 `/dashboard`、`/posts/[id]`、`/lab`、`/messages`、编辑器劫持原生滚动。

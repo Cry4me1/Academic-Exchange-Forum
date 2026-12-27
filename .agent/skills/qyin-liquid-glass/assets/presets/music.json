@@ -1,0 +1,13 @@
+{
+  "schema": 3,
+  "defaults": { "reflection": "soft", "quality": "auto" },
+  "scenes": {
+    "music": {
+      "defaults": { "nesting": "blend" },
+      "groups": { "surface": { "material": 1 } },
+      "items": {
+        "play": { "type": "button", "style": { "material": 0, "dark": { "reflection": "subtle" } } }
+      }
+    }
+  }
+}

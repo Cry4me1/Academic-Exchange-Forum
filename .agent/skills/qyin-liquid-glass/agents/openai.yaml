@@ -1,0 +1,7 @@
+interface:
+  display_name: "青音液态玻璃 · Qyin"
+  short_description: "为网页和安卓应用接入玻璃容器与交互控件，用离线工作台调节材质和手感"
+  default_prompt: "用 $qyin-liquid-glass 帮我把这个应用的主要控件做成液态玻璃，保留原设计和功能。"
+
+policy:
+  allow_implicit_invocation: true

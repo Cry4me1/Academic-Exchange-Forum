@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "runtime": "3.0.0",
+  "platform": "web",
+  "mode": "adaptive",
+  "settings": {
+    "reflection": "soft",
+    "theme": "auto",
+    "components": {
+      "tabs": {
+        "reflection": "subtle"
+      }
+    }
+  },
+  "bindings": [
+    {
+      "id": "#play",
+      "component": "button",
+      "options": {
+        "play": true,
+        "reflection": "crystal",
+        "dark": {
+          "reflection": "soft"
+        }
+      },
+      "hostAction": "togglePlayback",
+      "originalStyle": "player.css .transport",
+      "mount": "player.js",
+      "scene": "music",
+      "key": "play"
+    },
+    {
+      "id": "#modes",
+      "component": "tabs",
+      "options": {},
+      "hostAction": "setMode",
+      "originalStyle": "player.css .mode",
+      "mount": "player.js",
+      "scene": "music",
+      "key": "modes"
+    }
+  ],
+  "recipe": "theme/glass.json"
+}

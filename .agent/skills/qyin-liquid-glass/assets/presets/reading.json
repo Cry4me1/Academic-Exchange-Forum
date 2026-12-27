@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "defaults": {
+    "reflection": "subtle",
+    "dark": {
+      "opacity": 1.05
+    }
+  },
+  "scenes": {
+    "album": {
+      "defaults": {
+        "material": 0.74
+      },
+      "groups": {},
+      "items": {
+        "header": {
+          "type": "surface",
+          "style": {
+            "material": 0.92,
+            "glint": false
+          }
+        }
+      }
+    }
+  }
+}
