@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
+import { CopyMorphButton } from "@/components/ui/copy-morph-button";
 import { MathText } from "@/components/ui/math-text";
 import {
     Bot,
@@ -12,8 +13,6 @@ import {
     ArrowLeft,
     Award,
     MessageSquareQuote,
-    Copy,
-    Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -55,7 +54,6 @@ export function Step6AiReviewTour({
 }: Step6AiReviewTourProps) {
     const [showReasoning, setShowReasoning] = useState(true);
     const [showRebuttal, setShowRebuttal] = useState(false);
-    const [copiedRebuttal, setCopiedRebuttal] = useState(false);
 
     const taskDefs = useMemo<TaskItem[]>(
         () => [
@@ -91,17 +89,6 @@ export function Step6AiReviewTour({
         onCompleteTask("inspect-review");
         if (!showRebuttal) {
             toast.success("已针对 Reviewer #2 审稿意见生成标准作者回复提纲");
-        }
-    };
-
-    const handleCopyRebuttal = async () => {
-        try {
-            await navigator.clipboard.writeText(AUTHOR_REBUTTAL_TEMPLATE);
-            setCopiedRebuttal(true);
-            toast.success("Author Rebuttal 回复提纲已复制");
-            setTimeout(() => setCopiedRebuttal(false), 2000);
-        } catch {
-            toast.error("复制失败");
         }
     };
 
@@ -288,18 +275,16 @@ export function Step6AiReviewTour({
                             </button>
 
                             {showRebuttal && (
-                                <button
-                                    type="button"
-                                    onClick={handleCopyRebuttal}
-                                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border-0 text-xs font-medium bg-zinc-900/[0.045] hover:bg-zinc-900/[0.08] dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 active:scale-[0.97] cursor-pointer"
-                                >
-                                    {copiedRebuttal ? (
-                                        <Check className="h-3.5 w-3.5 text-emerald-500" />
-                                    ) : (
-                                        <Copy className="h-3.5 w-3.5" />
-                                    )}
-                                    <span>{copiedRebuttal ? "已复制提纲" : "复制回复信"}</span>
-                                </button>
+                                <CopyMorphButton
+                                    valueToCopy={AUTHOR_REBUTTAL_TEMPLATE}
+                                    showLabel
+                                    idleLabel="复制回复信"
+                                    copiedLabel="已复制提纲"
+                                    surface="glass"
+                                    auraTone="emerald"
+                                    className="h-8 px-3.5 text-xs"
+                                    onCopied={() => toast.success("Author Rebuttal 回复提纲已复制")}
+                                />
                             )}
                         </div>
 

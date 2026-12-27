@@ -127,7 +127,7 @@ export const CommandList = forwardRef((props: any, ref) => {
     }
 
     return (
-        <div className="flex z-50 flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md animate-in fade-in zoom-in-95 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2">
+        <div className="flex z-50 flex-col overflow-hidden rounded-2xl border-0 bg-white/88 dark:bg-zinc-900/88 backdrop-blur-2xl text-popover-foreground shadow-[0_12px_40px_-4px_rgba(0,0,0,0.14),inset_0_1px_1px_rgba(255,255,255,0.92)] dark:shadow-[0_12px_40px_-4px_rgba(0,0,0,0.65),inset_0_1px_0.5px_rgba(255,255,255,0.14)] animate-in fade-in zoom-in-95 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2">
             <div className="max-h-[300px] overflow-y-auto p-1">
                 {props.items.map((item: CommandItemProps, index: number) => (
                     <button
@@ -138,7 +138,7 @@ export const CommandList = forwardRef((props: any, ref) => {
                         )}
                         onClick={() => selectItem(index)}
                     >
-                        <div className="flex items-center justify-center border rounded-md h-8 w-8 bg-background">
+                        <div className="flex items-center justify-center border-0 rounded-full h-8 w-8 bg-zinc-100/80 dark:bg-white/[0.06] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.1)]">
                             {item.icon}
                         </div>
                         <div className="flex flex-col text-left">

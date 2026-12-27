@@ -116,41 +116,50 @@ export default function FollowedCollectionsPage() {
                         animate="show"
                         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
                     >
-                        {collections.map((col) => (
-                            <motion.div
-                                key={col.id}
-                                variants={itemVariants}
-                                className="relative group"
-                            >
-                                <CollectionCard
-                                    id={col.id}
-                                    name={col.name}
-                                    description={col.description}
-                                    coverUrl={col.cover_url}
-                                    coverStyle={col.cover_style}
-                                    postCount={col.post_count}
-                                    isPublic={col.is_public}
-                                    updatedAt={col.updated_at}
-                                    authorName={col.author?.username || "未知学者"}
-                                    showAuthor
-                                />
-
-                                {/* 悬浮快捷取关水滴胶囊按钮 */}
-                                <Button
-                                    variant="secondary"
-                                    size="sm"
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        handleUnfollow(col.id, col.name);
-                                    }}
-                                    className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-200 h-7 px-3 rounded-full border-0 text-xs font-medium bg-black/50 hover:bg-red-500/90 text-white backdrop-blur-xl shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35),0_4px_12px_rgba(0,0,0,0.25)] gap-1 z-20 cursor-pointer"
+                        {collections.map((col, idx) => {
+                            const isSpotlight = collections.length >= 2 && idx === 0;
+                            return (
+                                <motion.div
+                                    key={col.id}
+                                    variants={itemVariants}
+                                    className={`relative group ${isSpotlight ? "sm:col-span-2 lg:col-span-2" : ""}`}
                                 >
-                                    <HeartOff className="h-3.5 w-3.5" />
-                                    <span>取消关注</span>
-                                </Button>
-                            </motion.div>
-                        ))}
+                                    {isSpotlight && (
+                                        <span className="pointer-events-none absolute top-3 left-3 z-20 inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-100 backdrop-blur-xl shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.4)]">
+                                            <Sparkles className="h-3 w-3 text-amber-300" />
+                                            领衔关注
+                                        </span>
+                                    )}
+                                    <CollectionCard
+                                        id={col.id}
+                                        name={col.name}
+                                        description={col.description}
+                                        coverUrl={col.cover_url}
+                                        coverStyle={col.cover_style}
+                                        postCount={col.post_count}
+                                        isPublic={col.is_public}
+                                        updatedAt={col.updated_at}
+                                        authorName={col.author?.username || "未知学者"}
+                                        showAuthor
+                                    />
+
+                                    {/* 悬浮快捷取关水滴胶囊按钮 */}
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            handleUnfollow(col.id, col.name);
+                                        }}
+                                        className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-200 h-7 px-3 rounded-full border-0 text-xs font-medium bg-black/50 hover:bg-red-500/90 text-white backdrop-blur-xl shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.35),0_4px_12px_rgba(0,0,0,0.25)] gap-1 z-20 cursor-pointer"
+                                    >
+                                        <HeartOff className="h-3.5 w-3.5" />
+                                        <span>取消关注</span>
+                                    </Button>
+                                </motion.div>
+                            );
+                        })}
                     </motion.div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-20 px-8 text-center rounded-3xl border-0 bg-white/75 dark:bg-zinc-900/50 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_8px_32px_-4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_8px_32px_-4px_rgba(0,0,0,0.4)] max-w-md mx-auto mt-10">

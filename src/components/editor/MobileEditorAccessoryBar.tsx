@@ -85,7 +85,7 @@ export function MobileEditorAccessoryBar() {
             <div className="w-full bg-white/85 dark:bg-zinc-950/85 backdrop-blur-2xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_-8px_24px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_-8px_28px_rgba(0,0,0,0.6)] pb-safe transition-all">
                 <div className="flex items-center gap-1.5 px-2 py-1.5 overflow-x-auto no-scrollbar touch-pan-x">
                     {/* 撤销 / 重做 */}
-                    <div className="flex items-center gap-0.5 shrink-0 pr-1 border-r border-zinc-200/80 dark:border-zinc-800/80">
+                    <div className="flex items-center gap-0.5 shrink-0 pr-1">
                         <button
                             type="button"
                             onClick={() => editor.chain().focus().undo().run()}
@@ -157,8 +157,9 @@ export function MobileEditorAccessoryBar() {
                         </button>
                     </div>
 
+                    <div className="w-[1px] h-4 bg-gradient-to-b from-transparent via-zinc-300/80 dark:via-zinc-700/60 to-transparent mx-0.5 shrink-0" />
                     {/* 粗体 / 斜体 / 行内代码 */}
-                    <div className="flex items-center gap-0.5 shrink-0 pl-1 border-l border-zinc-200/80 dark:border-zinc-800/80">
+                    <div className="flex items-center gap-0.5 shrink-0 pl-0.5">
                         <button
                             type="button"
                             onClick={() => editor.chain().focus().toggleBold().run()}
@@ -215,8 +216,9 @@ export function MobileEditorAccessoryBar() {
                         <span>LaTeX公式</span>
                     </button>
 
+                    <div className="w-[1px] h-4 bg-gradient-to-b from-transparent via-zinc-300/80 dark:via-zinc-700/60 to-transparent mx-0.5 shrink-0" />
                     {/* 学术定理 / 证明 */}
-                    <div className="flex items-center gap-1 shrink-0 pl-1 border-l border-zinc-200/80 dark:border-zinc-800/80">
+                    <div className="flex items-center gap-1 shrink-0 pl-0.5">
                         <button
                             type="button"
                             onMouseDown={(e) => e.preventDefault()}
@@ -237,8 +239,9 @@ export function MobileEditorAccessoryBar() {
                         </button>
                     </div>
 
+                    <div className="w-[1px] h-4 bg-gradient-to-b from-transparent via-zinc-300/80 dark:via-zinc-700/60 to-transparent mx-0.5 shrink-0" />
                     {/* 3D 立体几何 */}
-                    <div className="flex items-center gap-1 shrink-0 pl-1 border-l border-zinc-200/80 dark:border-zinc-800/80">
+                    <div className="flex items-center gap-1 shrink-0 pl-0.5">
                         <button
                             type="button"
                             onMouseDown={(e) => e.preventDefault()}

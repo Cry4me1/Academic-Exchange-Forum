@@ -137,7 +137,7 @@ export const VipIconV6 = ({ className, size = 24 }: VipIconProps) => (
         <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-            className="absolute inset-[-30%] rounded-full border-2 border-dashed border-rose-500/40"
+            className="absolute inset-[-30%] rounded-full border-0 shadow-[0_0_12px_rgba(244,63,94,0.35),inset_0_0_0_1.5px_rgba(244,63,94,0.35)] bg-gradient-to-tr from-rose-500/10 via-transparent to-amber-400/15"
         />
         <motion.div
             animate={{ rotate: -360 }}

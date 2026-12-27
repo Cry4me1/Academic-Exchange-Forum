@@ -94,8 +94,8 @@ export function CrossRefComponent({
         <span
             onClick={handleClick}
             className={cn(
-                "academic-cross-ref inline-flex items-center gap-1 px-2 py-0.5 mx-0.5 rounded-md text-xs font-semibold tracking-tight transition-all duration-150 select-none cursor-pointer",
-                "bg-primary/10 text-primary hover:bg-primary/20 border border-primary/25 hover:border-primary/40",
+                "academic-cross-ref inline-flex items-center gap-1 px-2.5 py-0.5 mx-0.5 rounded-full text-xs font-medium tracking-tight transition-all duration-150 select-none cursor-pointer",
+                "bg-primary/10 text-primary hover:bg-primary/20 border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.65)]",
                 "active:scale-95 shadow-2xs"
             )}
             title={`点击跳转至: ${targetId || "未指定目标"}`}
@@ -134,7 +134,7 @@ export function CrossRefComponent({
                                 value={editLabel}
                                 onChange={(e) => setEditLabel(e.target.value)}
                                 placeholder="如: 式 (1), 图 2, 定理 1.1"
-                                className="w-full h-7 px-2 rounded border border-border bg-background text-foreground text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                className="w-full h-7 px-3 rounded-full border-0 bg-zinc-100/75 dark:bg-white/[0.06] text-foreground text-xs shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-sky-500/30"
                             />
                         </div>
                         <div className="space-y-1">
@@ -148,7 +148,7 @@ export function CrossRefComponent({
                                     setEditTargetId(e.target.value)
                                 }
                                 placeholder="如: academic-theorem-xxx 或 eq-1"
-                                className="w-full h-7 px-2 font-mono rounded border border-border bg-background text-foreground text-xs focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                className="w-full h-7 px-3 font-mono rounded-full border-0 bg-zinc-100/75 dark:bg-white/[0.06] text-foreground text-xs shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-sky-500/30"
                             />
                         </div>
                         <div className="flex justify-end gap-1.5 pt-1">

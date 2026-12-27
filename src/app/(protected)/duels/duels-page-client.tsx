@@ -486,8 +486,103 @@ export default function DuelsPageClient({
 
                     <TabsContent value="active">
                         {activeDuels.length > 0 ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {activeDuels.map((duel) => renderDuelCard(duel))}
+                            <div className="space-y-6">
+                                {/* 焦点对决擂台主卡（Anti-Slop 主锚点） */}
+                                {(() => {
+                                    const featured = activeDuels[0];
+                                    const totalScore = Math.max(1, featured.challenger_score + featured.opponent_score);
+                                    const challengerPct = Math.round((featured.challenger_score / totalScore) * 100);
+                                    return (
+                                        <div
+                                            onMouseMove={handleMouseMove}
+                                            className="group relative overflow-hidden rounded-3xl border-0 p-6 sm:p-8 bg-white/80 dark:bg-zinc-900/60 backdrop-blur-2xl shadow-[0_14px_44px_-8px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.95),0_0_36px_-14px_rgba(245,158,11,0.22)] dark:shadow-[0_14px_44px_-8px_rgba(0,0,0,0.5),inset_0_1px_0.5px_rgba(255,255,255,0.14)]"
+                                        >
+                                            <div
+                                                aria-hidden
+                                                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 dark:group-hover:opacity-30 transition-opacity duration-300"
+                                                style={{
+                                                    background: "radial-gradient(360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.6), transparent 60%)",
+                                                }}
+                                            />
+                                            <Link href={`/duels/${featured.id}`} className="block relative z-10 space-y-5">
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/12 text-amber-700 dark:text-amber-300 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)]">
+                                                        <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                                                        焦点交锋擂台
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-2 text-xs text-muted-foreground font-mono tabular-nums">
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                                        回合 {featured.current_round ?? 1}/{featured.max_rounds ?? 3}
+                                                    </span>
+                                                </div>
+
+                                                <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">
+                                                    {featured.topic}
+                                                </h3>
+
+                                                <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-6">
+                                                    <div className="flex items-center gap-3.5">
+                                                        <Avatar className="h-14 w-14 shadow-[0_6px_20px_-4px_rgba(14,165,233,0.3)]">
+                                                            <AvatarImage src={featured.challenger?.avatar_url} />
+                                                            <AvatarFallback className="bg-sky-500/15 text-sky-600 font-semibold">
+                                                                {featured.challenger?.username?.slice(0, 2).toUpperCase()}
+                                                            </AvatarFallback>
+                                                        </Avatar>
+                                                        <div className="min-w-0">
+                                                            <p className="text-sm font-medium truncate text-foreground">{featured.challenger?.username || "学者"}</p>
+                                                            <p className="text-3xl font-semibold font-mono text-sky-600 dark:text-sky-400 tabular-nums">{featured.challenger_score}</p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex flex-col items-center justify-center">
+                                                        <div className="h-10 w-10 rounded-full flex items-center justify-center bg-zinc-200/55 dark:bg-white/[0.08] text-muted-foreground shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)]">
+                                                            <Swords className="h-4 w-4" />
+                                                        </div>
+                                                        <span className="mt-1 text-[10px] font-medium tracking-widest text-muted-foreground">VS</span>
+                                                    </div>
+
+                                                    <div className="flex items-center justify-end gap-3.5 text-right">
+                                                        <div className="min-w-0">
+                                                            <p className="text-sm font-medium truncate text-foreground">{featured.opponent?.username || "席位待定"}</p>
+                                                            <p className="text-3xl font-semibold font-mono text-rose-600 dark:text-rose-400 tabular-nums">{featured.opponent_score}</p>
+                                                        </div>
+                                                        <Avatar className="h-14 w-14 shadow-[0_6px_20px_-4px_rgba(244,63,94,0.3)]">
+                                                            <AvatarImage src={featured.opponent?.avatar_url} />
+                                                            <AvatarFallback className="bg-rose-500/15 text-rose-600 font-semibold">
+                                                                {featured.opponent?.username?.slice(0, 2).toUpperCase() || "?"}
+                                                            </AvatarFallback>
+                                                        </Avatar>
+                                                    </div>
+                                                </div>
+
+                                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-rose-500/20">
+                                                    <div
+                                                        className="h-full rounded-full bg-gradient-to-r from-sky-500 to-sky-400 transition-all duration-500"
+                                                        style={{ width: `${featured.challenger_score === 0 && featured.opponent_score === 0 ? 50 : challengerPct}%` }}
+                                                    />
+                                                </div>
+
+                                                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                                                    <span className="flex items-center gap-1 font-mono text-[11px]">
+                                                        <Clock className="h-3 w-3" />
+                                                        {featured.created_at && formatDistanceToNow(new Date(featured.created_at))}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 font-medium text-foreground group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">
+                                                        <Eye className="h-3.5 w-3.5" />
+                                                        进入观战席
+                                                        <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+                                                    </span>
+                                                </div>
+                                            </Link>
+                                        </div>
+                                    );
+                                })()}
+
+                                {activeDuels.length > 1 && (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                        {activeDuels.slice(1).map((duel) => renderDuelCard(duel))}
+                                    </div>
+                                )}
                             </div>
                         ) : (
                             <div className="text-center py-16 rounded-3xl border-0 bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)]">

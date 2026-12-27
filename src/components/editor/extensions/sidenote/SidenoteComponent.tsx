@@ -50,7 +50,7 @@ export function SidenoteComponent({
                     </button>
                 </PopoverTrigger>
                 <PopoverContent
-                    className="w-80 p-3.5 text-xs shadow-lg border border-border/80 bg-background/95 backdrop-blur-md rounded-xl"
+                    className="w-80 p-3.5 text-xs border-0 rounded-2xl bg-white/88 dark:bg-zinc-900/88 backdrop-blur-2xl shadow-[0_12px_40px_-4px_rgba(0,0,0,0.14),inset_0_1px_1px_rgba(255,255,255,0.92)] dark:shadow-[0_12px_40px_-4px_rgba(0,0,0,0.6),inset_0_1px_0.5px_rgba(255,255,255,0.14)]"
                     align="start"
                 >
                     {!isEditable ? (
@@ -93,7 +93,7 @@ export function SidenoteComponent({
                                         setEditNumber(e.target.value)
                                     }
                                     placeholder="如: 1, 2, A"
-                                    className="w-full h-7 px-2 text-xs rounded border border-border bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
+                                    className="w-full h-7 px-3 text-xs rounded-full border-0 bg-zinc-100/75 dark:bg-white/[0.06] text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-amber-500/30"
                                 />
                             </div>
 
@@ -108,7 +108,7 @@ export function SidenoteComponent({
                                     }
                                     rows={3}
                                     placeholder="输入详细的补充解释或定理适用边界..."
-                                    className="w-full p-2 text-xs rounded border border-border bg-background text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
+                                    className="w-full p-2.5 text-xs rounded-2xl border-0 bg-zinc-100/75 dark:bg-white/[0.06] text-foreground shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-amber-500/30 resize-none"
                                 />
                             </div>
 

@@ -6,7 +6,7 @@ function Shimmer({ className }: { className?: string }) {
     return (
         <div
             className={cn(
-                "animate-pulse rounded-md bg-zinc-200/70 dark:bg-zinc-800/70",
+                "rounded-full border-0 bg-zinc-200/65 dark:bg-white/[0.06] liquid-skeleton-shimmer",
                 className
             )}
         />

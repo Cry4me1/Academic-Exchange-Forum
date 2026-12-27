@@ -21,7 +21,7 @@ const AICompletionCommands = ({ completion, onDiscard }: AICompletionCommandsPro
         <div className="p-1">
             <CommandGroup heading="采纳建议">
                 <CommandItem
-                    className="gap-2.5 px-3 py-2 text-xs font-medium cursor-pointer rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/80"
+                    className="gap-2.5 px-3 py-2 text-xs font-medium cursor-pointer rounded-2xl hover:bg-zinc-100 dark:hover:bg-zinc-800/80"
                     value="insert"
                     onSelect={() => {
                         const selection = editor.view.state.selection;
@@ -40,7 +40,7 @@ const AICompletionCommands = ({ completion, onDiscard }: AICompletionCommandsPro
                     <span>采纳并在当前光标下方插入</span>
                 </CommandItem>
                 <CommandItem
-                    className="gap-2.5 px-3 py-2 text-xs font-medium cursor-pointer rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/80"
+                    className="gap-2.5 px-3 py-2 text-xs font-medium cursor-pointer rounded-2xl hover:bg-zinc-100 dark:hover:bg-zinc-800/80"
                     value="replace"
                     onSelect={() => {
                         const selection = editor.view.state.selection;
@@ -70,7 +70,7 @@ const AICompletionCommands = ({ completion, onDiscard }: AICompletionCommandsPro
                 <CommandItem
                     onSelect={onDiscard}
                     value="discard"
-                    className="gap-2.5 px-3 py-2 text-xs cursor-pointer rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
+                    className="gap-2.5 px-3 py-2 text-xs cursor-pointer rounded-2xl text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
                 >
                     <TrashIcon className="h-3.5 w-3.5" />
                     <span>舍弃此内容</span>

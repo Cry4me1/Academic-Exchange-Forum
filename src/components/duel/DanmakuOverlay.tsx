@@ -32,14 +32,14 @@ export function DanmakuOverlay({ newDanmaku, visible }: DanmakuOverlayProps) {
     useEffect(() => {
         if (!newDanmaku || !visible) return;
 
-        // 根据身份确定弹幕配色
-        let colorClass = "bg-background/90 border-border text-foreground";
+        // 根据身份确定弹幕配色（Liquid Glass 无边框胶囊）
+        let colorClass = "bg-white/80 dark:bg-zinc-900/75 text-foreground shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_4px_16px_-2px_rgba(0,0,0,0.08)]";
         if (newDanmaku.positionColor === "challenger") {
-            colorClass = "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400";
+            colorClass = "bg-sky-500/12 text-sky-700 dark:text-sky-300 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.7),0_4px_16px_-2px_rgba(14,165,233,0.18)]";
         } else if (newDanmaku.positionColor === "opponent") {
-            colorClass = "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400";
+            colorClass = "bg-rose-500/12 text-rose-700 dark:text-rose-300 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.7),0_4px_16px_-2px_rgba(244,63,94,0.18)]";
         } else {
-            colorClass = "bg-muted/90 border-border/50 text-muted-foreground";
+            colorClass = "bg-zinc-200/70 dark:bg-zinc-800/75 text-muted-foreground shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.1)]";
         }
 
         // 分配轨道
@@ -92,7 +92,7 @@ export function DanmakuOverlay({ newDanmaku, visible }: DanmakuOverlayProps) {
                 <div
                     key={d.id}
                     className={cn(
-                        "absolute right-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border shadow-sm backdrop-blur-[2px] whitespace-nowrap animate-danmaku-move",
+                        "absolute right-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-0 text-xs font-medium backdrop-blur-xl whitespace-nowrap animate-danmaku-move",
                         d.colorClass
                     )}
                     style={{

@@ -50,6 +50,9 @@ import {
 import { Metadata } from "next";
 import Link from "next/link";
 import { ZoomableImage } from "@/components/ui/zoomable-image";
+import { ShowcaseProgressHairline } from "@/components/motion/ShowcaseScrollMotion";
+import { MistWindowBackdrop } from "@/components/motion/MistWindowBackdrop";
+import { UpdatesScrollSpine } from "@/components/updates/UpdatesScrollSpine";
 
 export const metadata: Metadata = {
     title: "更新日志 - Scholarly",
@@ -58,16 +61,14 @@ export const metadata: Metadata = {
 
 export default function UpdatesPage() {
     return (
-        <div className="relative min-h-screen bg-[#fafafa] dark:bg-[#09090b] text-foreground">
+        <div className="relative min-h-screen bg-[#f1f3f7] dark:bg-[#0a0e18] text-foreground">
+            <ShowcaseProgressHairline />
             {/* ═══════════════════════════════════════════════════════  */}
-            {/* Apple Liquid Glass 环境微光漫反射背景                    */}
+            {/* 学术雾窗氛围画板（冷银灰/午夜靛蓝光影 + 四边羽化 + 微噪点） */}
             {/* ═══════════════════════════════════════════════════════  */}
-            <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-[420px] bg-gradient-to-b from-sky-500/[0.04] via-indigo-500/[0.02] to-transparent blur-3xl" />
-                <div className="absolute top-1/3 -right-32 w-96 h-96 rounded-full bg-purple-500/[0.03] blur-3xl" />
-            </div>
+            <MistWindowBackdrop variant="updates" />
 
-            <div className="container mx-auto max-w-4xl py-10 px-4 sm:px-6">
+            <div className="relative z-10 container mx-auto max-w-4xl py-10 px-4 sm:px-6">
                 {/* 顶部微晶水滴返回按钮 */}
                 <div className="mb-8">
                     <Button
@@ -101,7 +102,7 @@ export default function UpdatesPage() {
 
                 {/* Timeline */}
                 <div className="relative ml-4 md:ml-6 space-y-12">
-                    <div className="pointer-events-none absolute left-0 top-3 bottom-3 w-[1.5px] bg-gradient-to-b from-sky-500/60 via-zinc-300/40 dark:via-zinc-700/40 to-transparent" />
+                    <UpdatesScrollSpine />
 
                     {/* ╔══════════════════════════════════════════════════════════════╗ */}
                     {/* ║  v2.0.0 – 创世大版本：设计系统、数据看板、Landing与架构同步 🚀 ║ */}
@@ -384,7 +385,7 @@ export default function UpdatesPage() {
                                     {/* Feature 1: 学术共创实验室 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/10 text-purple-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-purple-500/10 text-purple-500">
                                                 <FlaskConical className="w-4 h-4" />
                                             </span>
                                             学术共创实验室 (Scholarly Lab) 与 Yjs CRDT 实时推演工作台
@@ -462,7 +463,7 @@ export default function UpdatesPage() {
                                     {/* Feature 2: 3D 立体几何模型插入与空间渲染引擎 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
                                                 <Box className="w-4 h-4" />
                                             </span>
                                             交互式 3D 立体几何模型插入与空间渲染引擎 (Solid Geometry 3D Node)
@@ -521,7 +522,7 @@ export default function UpdatesPage() {
                                     {/* Feature 3: 学术行间划线批注与边注微线程研讨系统 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
                                                 <MessageSquareCode className="w-4 h-4" />
                                             </span>
                                             学术行间划线批注与边注微线程研讨系统 (Inline Margin Notes)
@@ -622,7 +623,7 @@ export default function UpdatesPage() {
                                     {/* Feature 4: AI 审稿内容快照与合规隔离防御体系 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
                                                 <ShieldCheck className="w-4 h-4" />
                                             </span>
                                             AI 审稿内容快照回溯与合规隔离防御体系 (Moderation Snapshot & Appeal System)
@@ -642,7 +643,7 @@ export default function UpdatesPage() {
                                     {/* Feature 5: 全栈架构加固与 Apple Liquid Glass 极致视觉 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-pink-500/10 text-pink-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pink-500/10 text-pink-500">
                                                 <Zap className="w-4 h-4" />
                                             </span>
                                             全栈架构加固与 Apple Liquid Glass 极致视觉
@@ -702,7 +703,7 @@ export default function UpdatesPage() {
                                     {/* Feature 1 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
                                                 <AtSign className="w-4 h-4" />
                                             </span>
                                             评论区 @ 提及系统与 0ms 闪电模糊搜索浮窗
@@ -741,7 +742,7 @@ export default function UpdatesPage() {
                                     {/* Feature 2 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/10 text-purple-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-purple-500/10 text-purple-500">
                                                 <Bot className="w-4 h-4" />
                                             </span>
                                             交互式官方学术智能体「Scholarly AI」评论区在线答疑
@@ -781,7 +782,7 @@ export default function UpdatesPage() {
                                     {/* Feature 3 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
                                                 <Calculator className="w-4 h-4" />
                                             </span>
                                             学术编辑器全新快捷工具栏与零基础数学公式模板
@@ -838,7 +839,7 @@ export default function UpdatesPage() {
                                     {/* Feature 4 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
                                                 <Sigma className="w-4 h-4" />
                                             </span>
                                             数学函数与专业学术符号面板
@@ -876,7 +877,7 @@ export default function UpdatesPage() {
                                     {/* Feature 5 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/10 text-rose-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-500/10 text-rose-500">
                                                 <Zap className="w-4 h-4" />
                                             </span>
                                             极简学术风 AI 续写流光与底层系统性能加固
@@ -937,7 +938,7 @@ export default function UpdatesPage() {
                                     {/* Feature 1 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
                                                 <Globe className="w-4 h-4" />
                                             </span>
                                             英、汉语全站国际化多语言体系 (i18n)
@@ -957,7 +958,7 @@ export default function UpdatesPage() {
                                     {/* Feature 2 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/10 text-purple-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-purple-500/10 text-purple-500">
                                                 <ImageIcon className="w-4 h-4" />
                                             </span>
                                             帖子 16:9 标准封面图系统与智能配图提取
@@ -995,7 +996,7 @@ export default function UpdatesPage() {
                                     {/* Feature 3 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
                                                 <LayoutDashboard className="w-4 h-4" />
                                             </span>
                                             全站三大核心 UI 深度重构（主页 / 编辑器 / 个人主页）
@@ -1052,7 +1053,7 @@ export default function UpdatesPage() {
                                     {/* Feature 4 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
                                                 <GraduationCap className="w-4 h-4" />
                                             </span>
                                             新手迎新向导 (Onboarding) 与 6 步互动式新手教学营
@@ -1080,7 +1081,7 @@ export default function UpdatesPage() {
                                                                 caption="迎新向导第 1 步：学术公约与协议签署"
                                                             />
                                                         </div>
-                                                        <div className="py-2 px-2.5 border-t border-border/40 bg-background/60 text-center text-[11px] text-muted-foreground">
+                                                        <div className="py-2 px-2.5 border-0 bg-zinc-200/40 dark:bg-white/[0.03] shadow-[inset_0_0.5px_0.5px_rgba(255,255,255,0.7)] dark:shadow-[inset_0_0.5px_0.5px_rgba(255,255,255,0.06)] text-center text-[11px] text-muted-foreground">
                                                             <span className="font-medium text-foreground block mb-0.5">第 1 步 · 诚信公约</span>
                                                             合规自律与法律协议签署
                                                         </div>
@@ -1098,7 +1099,7 @@ export default function UpdatesPage() {
                                                                 caption="迎新向导第 2 步：学者专属名片快速建档"
                                                             />
                                                         </div>
-                                                        <div className="py-2 px-2.5 border-t border-border/40 bg-background/60 text-center text-[11px] text-muted-foreground">
+                                                        <div className="py-2 px-2.5 border-0 bg-zinc-200/40 dark:bg-white/[0.03] shadow-[inset_0_0.5px_0.5px_rgba(255,255,255,0.7)] dark:shadow-[inset_0_0.5px_0.5px_rgba(255,255,255,0.06)] text-center text-[11px] text-muted-foreground">
                                                             <span className="font-medium text-foreground block mb-0.5">第 2 步 · 学者建档</span>
                                                             基础资料与研究方向速填
                                                         </div>
@@ -1116,7 +1117,7 @@ export default function UpdatesPage() {
                                                                 caption="迎新向导第 3 步：个性化主页背景主题工作室"
                                                             />
                                                         </div>
-                                                        <div className="py-2 px-2.5 border-t border-border/40 bg-background/60 text-center text-[11px] text-muted-foreground">
+                                                        <div className="py-2 px-2.5 border-0 bg-zinc-200/40 dark:bg-white/[0.03] shadow-[inset_0_0.5px_0.5px_rgba(255,255,255,0.7)] dark:shadow-[inset_0_0.5px_0.5px_rgba(255,255,255,0.06)] text-center text-[11px] text-muted-foreground">
                                                             <span className="font-medium text-foreground block mb-0.5">第 3 步 · 主题工作室</span>
                                                             空间氛围色系沉浸定制
                                                         </div>
@@ -1153,7 +1154,7 @@ export default function UpdatesPage() {
                                     {/* Feature 5 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cyan-500/10 text-cyan-500">
                                                 <MessageSquareCode className="w-4 h-4" />
                                             </span>
                                             学术聊天界面 UI 重构与多语言代码块高亮
@@ -1173,7 +1174,7 @@ export default function UpdatesPage() {
                                     {/* Feature 6 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-pink-500/10 text-pink-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pink-500/10 text-pink-500">
                                                 <Search className="w-4 h-4" />
                                             </span>
                                             全局用户搜索卡片 (UserSearchCard)
@@ -1249,7 +1250,7 @@ export default function UpdatesPage() {
                                     {/* Feature 1 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-500/10 text-purple-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-purple-500/10 text-purple-500">
                                                 <Printer className="w-4 h-4" />
                                             </span>
                                             标准学术排版 PDF 导出系统 (Nature / IEEE 格式)
@@ -1269,7 +1270,7 @@ export default function UpdatesPage() {
                                     {/* Feature 2 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
                                                 <Lock className="w-4 h-4" />
                                             </span>
                                             超级管理员专属学术邀请制体系
@@ -1288,7 +1289,7 @@ export default function UpdatesPage() {
                                     {/* Feature 3 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
                                                 <Shield className="w-4 h-4" />
                                             </span>
                                             多模态内容智能安全审核体系 (AI 审稿 + 敏感词拦截)
@@ -1308,7 +1309,7 @@ export default function UpdatesPage() {
                                     {/* Feature 4 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
                                                 <BookOpen className="w-4 h-4" />
                                             </span>
                                             60FPS 呼吸式沉浸阅读与学术要素平滑索引
@@ -1328,7 +1329,7 @@ export default function UpdatesPage() {
                                     {/* Feature 5 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-500">
                                                 <Layers className="w-4 h-4" />
                                             </span>
                                             专栏连载体系、全站匿名制改造与 Realtime 架构优化
@@ -1387,7 +1388,7 @@ export default function UpdatesPage() {
                                     {/* Feature 1 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
                                                 <Activity className="w-4 h-4" />
                                             </span>
                                             手绘渐现数学图像引擎 (Desmos 深度融合)
@@ -1407,7 +1408,7 @@ export default function UpdatesPage() {
                                     {/* Feature 2 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/10 text-orange-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-500/10 text-orange-500">
                                                 <Users className="w-4 h-4" />
                                             </span>
                                             洛谷账号绑定与用户名自由注册
@@ -1426,7 +1427,7 @@ export default function UpdatesPage() {
                                     {/* Feature 3 */}
                                     <div className="space-y-3">
                                         <h3 className="text-base font-bold flex items-center gap-2.5">
-                                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-green-500/10 text-green-500">
+                                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-500/10 text-green-500">
                                                 <Layers className="w-4 h-4" />
                                             </span>
                                             游客免登录无缝预览
@@ -1486,7 +1487,7 @@ export default function UpdatesPage() {
                                     {/* 1. 双向链接与反向引用 */}
                                     <div className="space-y-3 group/feature">
                                         <h3 className="font-bold text-lg flex items-center gap-2.5 text-foreground">
-                                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-500 group-hover/feature:bg-indigo-500 group-hover/feature:text-white transition-colors duration-300">
+                                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-500 group-hover/feature:bg-indigo-500 group-hover/feature:text-white transition-colors duration-300">
                                                 <GitMerge className="w-4 h-4" />
                                             </span>
                                             双向链接与反向引用 (WikiLink)
@@ -1506,7 +1507,7 @@ export default function UpdatesPage() {
                                     {/* 2. AI 1024维语义推荐与概念气泡 */}
                                     <div className="space-y-3 group/feature">
                                         <h3 className="font-bold text-lg flex items-center gap-2.5 text-foreground">
-                                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500 group-hover/feature:bg-amber-500 group-hover/feature:text-white transition-colors duration-300">
+                                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 group-hover/feature:bg-amber-500 group-hover/feature:text-white transition-colors duration-300">
                                                 <Sparkles className="w-4 h-4" />
                                             </span>
                                             AI 语义推荐与“具体相似”概念气泡
@@ -1527,7 +1528,7 @@ export default function UpdatesPage() {
                                     {/* 3. 中国地区延迟 5 倍提速 */}
                                     <div className="space-y-3 group/feature">
                                         <h3 className="font-bold text-lg flex items-center gap-2.5 text-foreground">
-                                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500 group-hover/feature:bg-emerald-500 group-hover/feature:text-white transition-colors duration-300">
+                                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 group-hover/feature:bg-emerald-500 group-hover/feature:text-white transition-colors duration-300">
                                                 <Zap className="w-4 h-4" />
                                             </span>
                                             中国地区访问延迟 5 倍级爆速优化
@@ -1592,7 +1593,7 @@ export default function UpdatesPage() {
                                     {/* Feature 1: Dashboard 帖子卡片升级 */}
                                     <div className="space-y-3 group/feature">
                                         <h3 className="font-bold text-lg flex items-center gap-2.5 text-foreground">
-                                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500 group-hover/feature:bg-blue-500 group-hover/feature:text-white transition-colors duration-300">
+                                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-500/10 text-blue-500 group-hover/feature:bg-blue-500 group-hover/feature:text-white transition-colors duration-300">
                                                 <LayoutDashboard className="w-4 h-4" />
                                             </span>
                                             Dashboard 帖子卡片全面升级
@@ -1613,7 +1614,7 @@ export default function UpdatesPage() {
                                     {/* Feature 2: 帖子详情页阅读体验提升 */}
                                     <div className="space-y-3 group/feature">
                                         <h3 className="font-bold text-lg flex items-center gap-2.5 text-foreground">
-                                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500 group-hover/feature:bg-emerald-500 group-hover/feature:text-white transition-colors duration-300">
+                                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 group-hover/feature:bg-emerald-500 group-hover/feature:text-white transition-colors duration-300">
                                                 <BookOpen className="w-4 h-4" />
                                             </span>
                                             帖子详情页 · 沉浸式阅读体验
@@ -1621,19 +1622,19 @@ export default function UpdatesPage() {
                                         <div className="pl-10 text-sm text-muted-foreground space-y-2">
                                             <p>学术阅读应该是一种享受，而非负担。</p>
                                             <div className="grid sm:grid-cols-2 gap-3 mt-3">
-                                                <div className="bg-muted/40 p-3.5 rounded-xl border border-border/50 space-y-1.5 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition-colors duration-300">
+                                                <div className="bg-zinc-100/60 dark:bg-white/[0.04] p-3.5 rounded-2xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)] space-y-1.5 hover:bg-emerald-500/[0.07] transition-colors duration-300">
                                                     <span className="font-medium text-foreground text-xs uppercase tracking-wider">沉浸模式</span>
                                                     <p className="text-xs leading-relaxed">一键进入无干扰阅读环境，自动隐藏侧边栏与导航，专注内容本身</p>
                                                 </div>
-                                                <div className="bg-muted/40 p-3.5 rounded-xl border border-border/50 space-y-1.5 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition-colors duration-300">
+                                                <div className="bg-zinc-100/60 dark:bg-white/[0.04] p-3.5 rounded-2xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)] space-y-1.5 hover:bg-emerald-500/[0.07] transition-colors duration-300">
                                                     <span className="font-medium text-foreground text-xs uppercase tracking-wider">智能目录</span>
                                                     <p className="text-xs leading-relaxed">浮动 TOC 侧边栏，自动高亮当前章节，支持平滑滚动跳转</p>
                                                 </div>
-                                                <div className="bg-muted/40 p-3.5 rounded-xl border border-border/50 space-y-1.5 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition-colors duration-300">
+                                                <div className="bg-zinc-100/60 dark:bg-white/[0.04] p-3.5 rounded-2xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)] space-y-1.5 hover:bg-emerald-500/[0.07] transition-colors duration-300">
                                                     <span className="font-medium text-foreground text-xs uppercase tracking-wider">排版优化</span>
                                                     <p className="text-xs leading-relaxed">优雅的排版间距、段落样式、引用块风格，阅读舒适度大幅提升</p>
                                                 </div>
-                                                <div className="bg-muted/40 p-3.5 rounded-xl border border-border/50 space-y-1.5 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition-colors duration-300">
+                                                <div className="bg-zinc-100/60 dark:bg-white/[0.04] p-3.5 rounded-2xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)] space-y-1.5 hover:bg-emerald-500/[0.07] transition-colors duration-300">
                                                     <span className="font-medium text-foreground text-xs uppercase tracking-wider">评论增强</span>
                                                     <p className="text-xs leading-relaxed">评论排序、折叠回复、楼中楼、实时更新，讨论更高效</p>
                                                 </div>
@@ -1646,7 +1647,7 @@ export default function UpdatesPage() {
                                     {/* Feature 3: VIP 系统 */}
                                     <div className="space-y-3 group/feature">
                                         <h3 className="font-bold text-lg flex items-center gap-2.5 text-foreground">
-                                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500 group-hover/feature:bg-gradient-to-br group-hover/feature:from-amber-500 group-hover/feature:to-yellow-400 group-hover/feature:text-white transition-all duration-300">
+                                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-500/10 text-amber-500 group-hover/feature:bg-gradient-to-br group-hover/feature:from-amber-500 group-hover/feature:to-yellow-400 group-hover/feature:text-white transition-all duration-300">
                                                 <Crown className="w-4 h-4" />
                                             </span>
                                             VIP 会员系统正式上线
@@ -1678,7 +1679,7 @@ export default function UpdatesPage() {
                                     {/* Feature 4: 个人主页颜色自定义 */}
                                     <div className="space-y-3 group/feature">
                                         <h3 className="font-bold text-lg flex items-center gap-2.5 text-foreground">
-                                            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-pink-500/10 text-pink-500 group-hover/feature:bg-gradient-to-br group-hover/feature:from-pink-500 group-hover/feature:to-rose-400 group-hover/feature:text-white transition-all duration-300">
+                                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-pink-500/10 text-pink-500 group-hover/feature:bg-gradient-to-br group-hover/feature:from-pink-500 group-hover/feature:to-rose-400 group-hover/feature:text-white transition-all duration-300">
                                                 <Palette className="w-4 h-4" />
                                             </span>
                                             个人主页 · 颜色自定义
@@ -1722,10 +1723,10 @@ export default function UpdatesPage() {
                         <div className="relative my-4">
                             {/* Decorative horizontal line */}
                             <div className="absolute inset-0 flex items-center" aria-hidden>
-                                <div className="w-full border-t-2 border-dashed border-zinc-300 dark:border-zinc-700" />
+                                <div className="w-full h-[1px] bg-gradient-to-r from-transparent via-zinc-300/80 dark:via-zinc-700/80 to-transparent" />
                             </div>
                             <div className="relative flex justify-center">
-                                <span className="bg-background px-4 py-2 text-sm font-semibold text-muted-foreground flex items-center gap-2 rounded-full border border-zinc-200 dark:border-zinc-700 shadow-sm">
+                                <span className="bg-white/80 dark:bg-zinc-900/75 backdrop-blur-xl px-4 py-2 text-sm font-medium text-muted-foreground flex items-center gap-2 rounded-full border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_4px_16px_-2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_4px_16px_-2px_rgba(0,0,0,0.35)]">
                                     <Activity className="w-4 h-4" />
                                     以下为内测阶段版本 (Alpha / Beta)
                                 </span>
@@ -1748,7 +1749,7 @@ export default function UpdatesPage() {
                             </h2>
                         </div>
 
-                        <Card className="border-border/40 bg-card/30">
+                        <Card className="border-0 rounded-3xl bg-white/65 dark:bg-zinc-900/45 backdrop-blur-xl shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8),0_8px_28px_-4px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08),0_8px_28px_-4px_rgba(0,0,0,0.3)]">
                             <CardHeader>
                                 <CardTitle className="text-lg flex items-center gap-2">
                                     <Zap className="w-5 h-5 text-yellow-500" />
@@ -1790,14 +1791,14 @@ export default function UpdatesPage() {
                                             学术交流不仅仅是文字。我们重构了私信编辑器，并在底层对接了新的 R2 存储服务，带来了以下新特性：
                                         </p>
                                         <div className="grid sm:grid-cols-2 gap-4 mt-3">
-                                            <div className="bg-muted/50 p-3 rounded-lg flex items-start gap-3">
+                                            <div className="bg-zinc-100/60 dark:bg-white/[0.04] p-3 rounded-2xl flex items-start gap-3">
                                                 <FileText className="w-5 h-5 text-indigo-500 mt-0.5" />
                                                 <div>
                                                     <span className="font-medium text-foreground block mb-1">文件传输</span>
                                                     支持发送图片、文档等各类学术资料。内置文件预览功能，体验流畅。
                                                 </div>
                                             </div>
-                                            <div className="bg-muted/50 p-3 rounded-lg flex items-start gap-3">
+                                            <div className="bg-zinc-100/60 dark:bg-white/[0.04] p-3 rounded-2xl flex items-start gap-3">
                                                 <ShieldCheck className="w-5 h-5 text-green-500 mt-0.5" />
                                                 <div>
                                                     <span className="font-medium text-foreground block mb-1">隐私与安全</span>
@@ -1827,7 +1828,7 @@ export default function UpdatesPage() {
                             </h2>
                         </div>
 
-                        <Card className="border-border/40 bg-card/30">
+                        <Card className="border-0 rounded-3xl bg-white/65 dark:bg-zinc-900/45 backdrop-blur-xl shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8),0_8px_28px_-4px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08),0_8px_28px_-4px_rgba(0,0,0,0.3)]">
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-lg flex items-center gap-2">
                                     <BookOpen className="w-5 h-5 text-emerald-500" />
@@ -1868,7 +1869,7 @@ export default function UpdatesPage() {
                             </h2>
                         </div>
 
-                        <Card className="border-border/40 bg-card/30">
+                        <Card className="border-0 rounded-3xl bg-white/65 dark:bg-zinc-900/45 backdrop-blur-xl shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8),0_8px_28px_-4px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08),0_8px_28px_-4px_rgba(0,0,0,0.3)]">
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-lg flex items-center gap-2">
                                     <GitMerge className="w-5 h-5 text-blue-500" />
@@ -1905,7 +1906,7 @@ export default function UpdatesPage() {
 
                         <div className="space-y-3">
                             <div className="flex items-start gap-3">
-                                <div className="mt-1 bg-muted p-2 rounded-md">
+                                <div className="mt-1 bg-zinc-100/70 dark:bg-white/[0.05] p-2.5 rounded-2xl">
                                     <Users className="w-5 h-5 text-orange-500" />
                                 </div>
                                 <div>
@@ -1916,7 +1917,7 @@ export default function UpdatesPage() {
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">
-                                <div className="mt-1 bg-muted p-2 rounded-md">
+                                <div className="mt-1 bg-zinc-100/70 dark:bg-white/[0.05] p-2.5 rounded-2xl">
                                     <PenTool className="w-5 h-5 text-pink-500" />
                                 </div>
                                 <div>

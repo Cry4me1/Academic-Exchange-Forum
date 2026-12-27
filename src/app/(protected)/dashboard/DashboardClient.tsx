@@ -57,6 +57,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 
 // === 服务端预获取数据的 Props 类型 ===
 export interface DashboardInitialData {
@@ -236,6 +237,11 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                 <LanguageSwitcher variant="toggle" />
               </div>
 
+              {/* 主题切换器 */}
+              <div className="hidden sm:block">
+                <ThemeSwitcher variant="icon" />
+              </div>
+
               {/* 私信入口 */}
               <TooltipProvider>
                 <Tooltip>
@@ -395,8 +401,9 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <div className="sm:hidden px-2 py-1.5">
+                  <div className="sm:hidden px-2 py-1.5 flex items-center justify-between gap-2">
                     <LanguageSwitcher variant="toggle" />
+                    <ThemeSwitcher variant="icon" />
                   </div>
                   <DropdownMenuSeparator className="sm:hidden" />
                   <DropdownMenuItem

@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, ChevronUp, VolumeX, X } from "lucide-react";
 import { FloatingAcademicGlyphs } from "@/components/annual-2026/ActShell";
 import { StarlightCanvas } from "@/components/annual-2026/StarlightCanvas";
+import { MistWindowBackdrop } from "@/components/motion/MistWindowBackdrop";
 import { PosterExportDialog } from "@/components/annual-2026/PosterExportDialog";
 import { Scene1Prologue } from "@/components/annual-2026/scenes/Scene1Prologue";
 import { Scene2TimeHeatmap } from "@/components/annual-2026/scenes/Scene2TimeHeatmap";
@@ -222,6 +223,11 @@ export function AnnualReportClient({
       onTouchEnd={handleTouchEnd}
     >
       <StarlightCanvas sceneIndex={sceneIndex} reducedMotion={reducedMotion} />
+      <MistWindowBackdrop
+        variant="annual"
+        mode="overlay"
+        showDroplets={false}
+      />
       <FloatingAcademicGlyphs />
       <audio ref={audioRef} src={ANNUAL_BGM_SRC} loop preload="metadata" />
 

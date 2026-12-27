@@ -306,7 +306,7 @@ export function SolidGeometryEditorModal({
                                     placeholder="名称 (如 E)"
                                     value={newVertexLabel}
                                     onChange={(e) => setNewVertexLabel(e.target.value)}
-                                    className="w-20 px-2.5 py-1 rounded-lg border-0 bg-white dark:bg-zinc-900 text-xs"
+                                    className="w-20 px-2.5 py-1 rounded-full border-0 bg-white/85 dark:bg-zinc-900/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs"
                                 />
                                 <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                                     <span>X:</span>
@@ -315,7 +315,7 @@ export function SolidGeometryEditorModal({
                                         step="0.1"
                                         value={newVertexPos[0]}
                                         onChange={(e) => setNewVertexPos([parseFloat(e.target.value) || 0, newVertexPos[1], newVertexPos[2]])}
-                                        className="w-14 px-1.5 py-1 rounded-lg border-0 bg-white dark:bg-zinc-900 text-xs"
+                                        className="w-14 px-1.5 py-1 rounded-full border-0 bg-white/85 dark:bg-zinc-900/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs"
                                     />
                                     <span>Y:</span>
                                     <input
@@ -323,7 +323,7 @@ export function SolidGeometryEditorModal({
                                         step="0.1"
                                         value={newVertexPos[1]}
                                         onChange={(e) => setNewVertexPos([newVertexPos[0], parseFloat(e.target.value) || 0, newVertexPos[2]])}
-                                        className="w-14 px-1.5 py-1 rounded-lg border-0 bg-white dark:bg-zinc-900 text-xs"
+                                        className="w-14 px-1.5 py-1 rounded-full border-0 bg-white/85 dark:bg-zinc-900/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs"
                                     />
                                     <span>Z:</span>
                                     <input
@@ -331,7 +331,7 @@ export function SolidGeometryEditorModal({
                                         step="0.1"
                                         value={newVertexPos[2]}
                                         onChange={(e) => setNewVertexPos([newVertexPos[0], newVertexPos[1], parseFloat(e.target.value) || 0])}
-                                        className="w-14 px-1.5 py-1 rounded-lg border-0 bg-white dark:bg-zinc-900 text-xs"
+                                        className="w-14 px-1.5 py-1 rounded-full border-0 bg-white/85 dark:bg-zinc-900/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs"
                                     />
                                 </div>
                                 <label className="flex items-center gap-1 text-[11px] cursor-pointer">
@@ -389,7 +389,7 @@ export function SolidGeometryEditorModal({
                                 <select
                                     value={newEdgeFrom}
                                     onChange={(e) => setNewEdgeFrom(e.target.value)}
-                                    className="px-2.5 py-1 rounded-lg border-0 bg-white dark:bg-zinc-900 text-xs"
+                                    className="px-2.5 py-1 rounded-full border-0 bg-white/85 dark:bg-zinc-900/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs"
                                 >
                                     <option value="">起始点</option>
                                     {geometryData.vertices.map((v) => (
@@ -402,7 +402,7 @@ export function SolidGeometryEditorModal({
                                 <select
                                     value={newEdgeTo}
                                     onChange={(e) => setNewEdgeTo(e.target.value)}
-                                    className="px-2.5 py-1 rounded-lg border-0 bg-white dark:bg-zinc-900 text-xs"
+                                    className="px-2.5 py-1 rounded-full border-0 bg-white/85 dark:bg-zinc-900/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs"
                                 >
                                     <option value="">目标点</option>
                                     {geometryData.vertices.map((v) => (
@@ -414,7 +414,7 @@ export function SolidGeometryEditorModal({
                                 <select
                                     value={newEdgeStyle}
                                     onChange={(e) => setNewEdgeStyle(e.target.value as any)}
-                                    className="px-2.5 py-1 rounded-lg border-0 bg-white dark:bg-zinc-900 text-xs"
+                                    className="px-2.5 py-1 rounded-full border-0 bg-white/85 dark:bg-zinc-900/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs"
                                 >
                                     <option value="solid">实线 (可见棱)</option>
                                     <option value="dashed">虚线 (辅助线/遮挡)</option>
@@ -423,7 +423,7 @@ export function SolidGeometryEditorModal({
                                     type="color"
                                     value={newEdgeColor}
                                     onChange={(e) => setNewEdgeColor(e.target.value)}
-                                    className="w-7 h-7 rounded-lg border-0 p-0 cursor-pointer"
+                                    className="w-7 h-7 rounded-full border-0 p-0 cursor-pointer overflow-hidden shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)]"
                                 />
                                 <button
                                     type="button"
@@ -474,13 +474,13 @@ export function SolidGeometryEditorModal({
                                     placeholder="输入有序共面点 (如 A, C, C1, A1)"
                                     value={newFaceVertices}
                                     onChange={(e) => setNewFaceVertices(e.target.value)}
-                                    className="flex-1 min-w-[200px] px-2.5 py-1 rounded-lg border-0 bg-white dark:bg-zinc-900 text-xs"
+                                    className="flex-1 min-w-[200px] px-2.5 py-1 rounded-full border-0 bg-white/85 dark:bg-zinc-900/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-xs"
                                 />
                                 <input
                                     type="color"
                                     value={newFaceColor}
                                     onChange={(e) => setNewFaceColor(e.target.value)}
-                                    className="w-7 h-7 rounded-lg border-0 p-0 cursor-pointer"
+                                    className="w-7 h-7 rounded-full border-0 p-0 cursor-pointer overflow-hidden shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)]"
                                 />
                                 <button
                                     type="button"

@@ -341,7 +341,7 @@ export default function SolidGeometryCanvas({
                             step="0.01"
                             value={unfoldProgress}
                             onChange={(e) => handleUnfoldChange(parseFloat(e.target.value))}
-                            className="w-24 h-1.5 accent-sky-500 bg-zinc-200 dark:bg-zinc-700 rounded-lg cursor-pointer"
+                            className="w-24 h-1.5 accent-sky-500 bg-zinc-200 dark:bg-zinc-700 rounded-full cursor-pointer"
                         />
                         <span className="text-[10px] font-mono text-muted-foreground w-7 text-right">
                             {Math.round(unfoldProgress * 100)}%

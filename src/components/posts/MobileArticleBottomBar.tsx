@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Bookmark, Heart, List, MessageSquare, Quote, Share2 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { List, MessageSquare, Quote, Share2 } from "lucide-react";
+import { LikeBurstButton } from "@/components/ui/like-burst-button";
 
 interface MobileArticleBottomBarProps {
     isLiked: boolean;
@@ -29,14 +27,6 @@ export function MobileArticleBottomBar({
     onShare,
     onCommentClick,
 }: MobileArticleBottomBarProps) {
-    const [tapHeart, setTapHeart] = useState(false);
-
-    const handleHeartClick = (e: React.MouseEvent) => {
-        setTapHeart(true);
-        setTimeout(() => setTapHeart(false), 500);
-        onLike(e);
-    };
-
     return (
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-0 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-2xl shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_-8px_32px_-4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.15),0_-8px_32px_-4px_rgba(0,0,0,0.5)] pb-safe select-none">
             <div className="flex items-center justify-between h-13 px-3.5 gap-2">
@@ -52,49 +42,21 @@ export function MobileArticleBottomBar({
 
                 {/* 互动胶囊组 */}
                 <div className="flex items-center gap-0.5 shrink-0">
-                    {/* 点赞 */}
-                    <button
-                        type="button"
-                        onClick={handleHeartClick}
-                        className={cn(
-                            "flex items-center gap-1 h-8.5 px-2.5 rounded-full border-0 transition-[transform,background-color,color] duration-150 active:scale-90 cursor-pointer",
-                            isLiked
-                                ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.6)]"
-                                : "text-zinc-600 dark:text-zinc-400 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-100 dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-800/60"
-                        )}
-                        aria-label="点赞"
-                    >
-                        <motion.div
-                            animate={tapHeart ? { scale: [1, 1.35, 0.92, 1] } : {}}
-                            transition={{ duration: 0.35 }}
-                        >
-                            <Heart
-                                className={cn("h-4 w-4", isLiked && "fill-current")}
-                                strokeWidth={isLiked ? 2 : 1.75}
-                            />
-                        </motion.div>
-                        <span className="text-[11px] font-mono tabular-nums font-medium">
-                            {likeCount}
-                        </span>
-                    </button>
+                    <LikeBurstButton
+                        variant="like"
+                        active={isLiked}
+                        count={likeCount}
+                        showZero
+                        onClick={onLike}
+                        className="h-8.5 px-2.5"
+                    />
 
-                    {/* 收藏 */}
-                    <button
-                        type="button"
+                    <LikeBurstButton
+                        variant="bookmark"
+                        active={isBookmarked}
                         onClick={onBookmark}
-                        className={cn(
-                            "flex items-center justify-center h-8.5 w-8.5 rounded-full border-0 transition-[transform,background-color,color] duration-150 active:scale-90 cursor-pointer",
-                            isBookmarked
-                                ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.6)]"
-                                : "text-zinc-600 dark:text-zinc-400 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-100 dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-800/60"
-                        )}
-                        aria-label="收藏"
-                    >
-                        <Bookmark
-                            className={cn("h-4 w-4", isBookmarked && "fill-current")}
-                            strokeWidth={isBookmarked ? 2 : 1.75}
-                        />
-                    </button>
+                        className="h-8.5 w-8.5 px-0"
+                    />
 
                     {/* 学术引用抽屉 */}
                     {onOpenCitations && (

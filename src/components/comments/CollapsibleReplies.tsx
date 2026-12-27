@@ -58,7 +58,7 @@ export function CollapsibleReplies({
     if (replies.length === 0) return null;
 
     return (
-        <div className="ml-8 border-l-2 border-border/30 pl-4 space-y-0">
+        <div className="ml-8 pl-4 space-y-0 shadow-[inset_2px_0_0_rgba(161,161,170,0.22)]">
             <AnimatePresence initial={false}>
                 {visibleReplies.map((reply) => (
                     <motion.div
@@ -90,7 +90,7 @@ export function CollapsibleReplies({
                 <button
                     onClick={() => setIsExpanded(!isExpanded)}
                     className="flex items-center gap-2 py-2 px-3 text-sm text-primary 
-                               hover:text-primary/80 hover:bg-primary/5 rounded-md transition-colors mt-1"
+                               hover:text-primary/80 hover:bg-primary/5 rounded-full transition-colors mt-1"
                 >
                     {isExpanded ? (
                         <>

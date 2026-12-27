@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { CopyMorphButton } from "@/components/ui/copy-morph-button";
 import {
     ArrowLeft,
     GraduationCap,
@@ -185,21 +186,6 @@ export function TutorialsClient() {
         toast.info(isZh ? "已重置全部实操训练进度" : "Training progress reset");
     }, [isZh]);
 
-    const handleShareStepLink = useCallback(async () => {
-        try {
-            const url = new URL(window.location.href);
-            url.searchParams.set("step", String(currentStep));
-            await navigator.clipboard.writeText(url.toString());
-            toast.success(
-                isZh
-                    ? `已复制第 ${currentStep} 节实训直达链接`
-                    : `Copied link to Step ${currentStep}`
-            );
-        } catch {
-            toast.error(isZh ? "复制链接失败" : "Failed to copy link");
-        }
-    }, [currentStep, isZh]);
-
     const completedTasksCount = useMemo(() => {
         return TUTORIAL_MODULES_CONFIG.reduce((sum, mod) => {
             const list = completedTasksByStep[mod.step] || [];
@@ -289,14 +275,25 @@ export function TutorialsClient() {
                         </button>
 
                         {/* 分享本节直达链接 */}
-                        <button
-                            type="button"
-                            onClick={handleShareStepLink}
+                        <CopyMorphButton
+                            surface="glass"
+                            auraTone="emerald"
+                            idleIcon={<Share2 className="h-3.5 w-3.5" />}
                             title={isZh ? "复制本节教程直达链接" : "Copy step link"}
-                            className="inline-flex items-center justify-center h-9 w-9 rounded-full border-0 bg-white/70 hover:bg-white dark:bg-zinc-900/50 dark:hover:bg-zinc-900/80 backdrop-blur-xl text-zinc-600 dark:text-zinc-300 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12)] transition-[transform,background-color] duration-150 active:scale-[0.96] cursor-pointer"
-                        >
-                            <Share2 className="h-3.5 w-3.5" />
-                        </button>
+                            getValueToCopy={() => {
+                                const url = new URL(window.location.href);
+                                url.searchParams.set("step", String(currentStep));
+                                return url.toString();
+                            }}
+                            onCopied={() =>
+                                toast.success(
+                                    isZh
+                                        ? `已复制第 ${currentStep} 节实训直达链接`
+                                        : `Copied link to Step ${currentStep}`
+                                )
+                            }
+                            className="h-9 w-9"
+                        />
 
                         {/* 重置实操进度 */}
                         {completedTasksCount > 0 && (

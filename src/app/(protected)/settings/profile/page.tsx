@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
-import { ArrowLeft, Camera, Loader2, Save, Volume2, Play } from "lucide-react";
+import { ArrowLeft, Camera, Loader2, Palette, Save, Volume2, Play } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { LinkedAccountsCard } from "@/components/settings/linked-accounts-card";
 import { useI18n } from "@/i18n/context";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { Locale } from "@/i18n/types";
 import { Switch } from "@/components/ui/switch";
 import { useMessageSound } from "@/hooks/useMessageSound";
@@ -401,6 +402,38 @@ export default function ProfileSettingsPage() {
                                     <p className="text-xs text-muted-foreground">{tSettings.primaryEmail}</p>
                                 </div>
                             </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* 外观与主题偏好 Card */}
+                <Card className="shadow-lg border-0 bg-white/80 dark:bg-card/80 backdrop-blur-xl rounded-2xl md:rounded-3xl overflow-hidden mt-6">
+                    <CardHeader className="pb-3 border-0">
+                        <div className="flex items-center gap-3">
+                            <div className="h-9 w-9 rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                <Palette className="h-4.5 w-4.5" />
+                            </div>
+                            <div>
+                                <h2 className="text-base font-medium text-zinc-900 dark:text-zinc-100">
+                                    外观与主题偏好
+                                </h2>
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                    在浅色磨砂、深色黑曜石与跟随系统之间平滑切换
+                                </p>
+                            </div>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="pt-2 pb-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border-0 bg-zinc-50/70 dark:bg-zinc-900/40 backdrop-blur-md">
+                            <div className="space-y-0.5">
+                                <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                                    全站色彩模式
+                                </span>
+                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                    偏好保存在当前浏览器，即时生效且无闪烁切换
+                                </p>
+                            </div>
+                            <ThemeSwitcher variant="segmented" />
                         </div>
                     </CardContent>
                 </Card>

@@ -627,7 +627,7 @@ export function ShareCardDialog({
                                             ID: {(activePost.id || "forum").slice(0, 8)}
                                         </span>
                                     </div>
-                                    <div className="w-6 h-6 rounded-lg bg-current/10 flex items-center justify-center p-1">
+                                    <div className="w-6 h-6 rounded-full bg-current/10 flex items-center justify-center p-1">
                                         <ExternalLink className="w-3.5 h-3.5" />
                                     </div>
                                 </div>

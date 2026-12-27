@@ -69,7 +69,7 @@ function ToolbarButton({
                     type="button"
                     onClick={onClick}
                     className={cn(
-                        "p-1.5 rounded-md hover:bg-accent/80 transition-colors",
+                        "p-1.5 rounded-full hover:bg-accent/80 transition-colors",
                         isActive && "bg-accent text-accent-foreground"
                     )}
                 >
@@ -123,7 +123,7 @@ function ColorPanel({
                             onClose();
                         }}
                         title={c.name}
-                        className="w-6 h-6 rounded border border-border hover:scale-110 transition-transform"
+                        className="w-6 h-6 rounded-full border-0 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)] hover:scale-110 transition-transform"
                         style={{
                             backgroundColor: c.color || "transparent",
                             ...(c.color === "" && {
@@ -171,7 +171,7 @@ export default function CollabEditorToolbar({ editor }: CollabEditorToolbarProps
     };
 
     return (
-        <div className="flex-shrink-0 border-b border-border/30 bg-muted/20">
+        <div className="flex-shrink-0 bg-white/60 dark:bg-zinc-900/45 backdrop-blur-xl">
             {/* 主工具栏 */}
             <div className="flex items-center gap-0.5 px-2 py-1.5 flex-wrap">
                 {/* 标题 */}

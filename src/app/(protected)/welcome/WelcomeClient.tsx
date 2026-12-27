@@ -9,6 +9,7 @@ import { Step2ProfileQuickStart, ProfileFormData } from "./steps/Step2ProfileQui
 import { Step3ThemeStudio } from "./steps/Step3ThemeStudio";
 import { useI18n } from "@/i18n/context";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { MistWindowBackdrop } from "@/components/motion/MistWindowBackdrop";
 import { cn } from "@/lib/utils";
 import { GLASS, SERIF_STACK, EASE_SNAPPY } from "./components/welcome-glass";
 
@@ -104,13 +105,9 @@ export function WelcomeClient({ userId, email, initialData }: WelcomeClientProps
 
     return (
         <MotionConfig reducedMotion="user">
-            <div className="relative min-h-screen-dvh flex flex-col overflow-x-hidden bg-[#fafafc] dark:bg-[#07090e]">
-                {/* 背景：低饱和温润单色环境微光晕 */}
-                <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-                    <div className="absolute -top-[16%] left-1/2 -translate-x-1/2 w-[880px] h-[480px] rounded-full bg-gradient-to-b from-amber-400/[0.12] via-amber-200/[0.05] to-transparent blur-[140px] dark:from-amber-400/[0.08]" />
-                    <div className="absolute top-1/3 -left-[12%] w-[520px] h-[520px] rounded-full bg-sky-400/[0.07] blur-[150px] dark:bg-sky-500/[0.05]" />
-                    <div className="absolute -bottom-[12%] -right-[10%] w-[520px] h-[520px] rounded-full bg-amber-400/[0.07] blur-[150px] dark:bg-orange-500/[0.05]" />
-                </div>
+            <div className="relative min-h-screen-dvh flex flex-col overflow-x-hidden bg-[#eff2f7] dark:bg-[#0a0f1a]">
+                {/* 背景：学术雾窗氛围画板（冷银灰/午夜靛蓝光影 + 四边羽化 + 微噪点） */}
+                <MistWindowBackdrop variant="welcome" />
 
                 {/* 顶部悬浮胶囊栏：品牌 + 语言切换 */}
                 <header className="relative z-30 w-full pt-5 px-4 sm:px-6">

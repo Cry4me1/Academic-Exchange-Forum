@@ -90,11 +90,21 @@ export function TutorialCompleteModal({
                         }}
                     />
 
-                    {/* 琥珀微光荣誉勋章 */}
-                    <div className="relative z-10 mx-auto flex h-18 w-18 items-center justify-center rounded-3xl border-0 bg-amber-500/[0.15] text-amber-600 dark:text-amber-400 shadow-[0_8px_28px_rgba(245,158,11,0.24),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_8px_28px_rgba(245,158,11,0.22),inset_0_1px_1px_rgba(255,255,255,0.2)]">
-                        <Award className="h-9 w-9 stroke-[1.75]" />
-                        <div className="absolute -top-1 -right-1 h-6 w-6 rounded-full border-0 bg-emerald-500 text-white flex items-center justify-center shadow-[0_2px_8px_rgba(16,185,129,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.6)]">
-                            <CheckCircle2 className="h-3.5 w-3.5 stroke-[2.5]" />
+                    {/* 琥珀微光荣誉勋章 + 稀缺呼吸光环（Breath Orb，减弱动态自动暂停） */}
+                    <div className="relative z-10 mx-auto flex h-18 w-18 items-center justify-center">
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-3 rounded-full bg-amber-400/18 dark:bg-amber-400/14 liquid-breath-ring"
+                        />
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-5 rounded-full bg-amber-300/12 dark:bg-amber-300/10 liquid-breath-ring-delayed"
+                        />
+                        <div className="relative z-10 flex h-18 w-18 items-center justify-center rounded-3xl border-0 bg-amber-500/[0.15] text-amber-600 dark:text-amber-400 shadow-[0_8px_28px_rgba(245,158,11,0.24),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_8px_28px_rgba(245,158,11,0.22),inset_0_1px_1px_rgba(255,255,255,0.2)]">
+                            <Award className="h-9 w-9 stroke-[1.75]" />
+                            <div className="absolute -top-1 -right-1 h-6 w-6 rounded-full border-0 bg-emerald-500 text-white flex items-center justify-center shadow-[0_2px_8px_rgba(16,185,129,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.6)]">
+                                <CheckCircle2 className="h-3.5 w-3.5 stroke-[2.5]" />
+                            </div>
                         </div>
                     </div>
 

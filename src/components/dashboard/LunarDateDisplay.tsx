@@ -39,8 +39,8 @@ export function LunarDateDisplay({ className }: { className?: string }) {
     return (
         <div className={cn("flex items-center gap-2", className)}>
             <div className="relative group cursor-default">
-                <div className="absolute -inset-1 bg-gradient-to-r from-red-600 to-orange-600 rounded-lg blur opacity-25 group-hover:opacity-50 transition duration-200"></div>
-                <div className="relative px-3 py-1 bg-card/80 backdrop-blur-sm border border-red-500/30 rounded-lg flex items-center gap-2">
+                <div className="absolute -inset-1 bg-gradient-to-r from-red-600 to-orange-600 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-200"></div>
+                <div className="relative px-3.5 py-1 bg-white/80 dark:bg-zinc-900/70 backdrop-blur-xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_4px_16px_-2px_rgba(239,68,68,0.2)] rounded-full flex items-center gap-2">
                     <span className="text-red-600 dark:text-red-400 font-serif font-bold text-lg tracking-widest">
                         {lunarDate}
                     </span>

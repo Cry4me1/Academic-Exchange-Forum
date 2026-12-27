@@ -28,7 +28,7 @@ export function SpectatorBadge({ spectators }: SpectatorBadgeProps) {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setIsOpen(true)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 backdrop-blur-md border border-border/50 shadow-sm hover:bg-background/80 transition-all text-xs font-medium text-muted-foreground hover:text-foreground"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full border-0 bg-white/70 dark:bg-zinc-900/55 backdrop-blur-xl shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_4px_16px_-2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_4px_16px_-2px_rgba(0,0,0,0.35)] hover:bg-white/85 dark:hover:bg-zinc-900/70 transition-all text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
             >
                 <div className="relative flex items-center justify-center">
                     <span className="relative flex h-2 w-2 mr-1">
@@ -78,7 +78,7 @@ export function SpectatorBadge({ spectators }: SpectatorBadgeProps) {
                             <p className="text-center text-sm text-muted-foreground py-6">暂无围观者在场</p>
                         ) : (
                             spectators.map((spec, index) => (
-                                <div key={index} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/40 transition-colors">
+                                <div key={index} className="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-muted/40 transition-colors">
                                     <Avatar className="h-9 w-9">
                                         <AvatarImage src={spec.avatar_url} />
                                         <AvatarFallback className="bg-primary/10 text-primary font-semibold text-sm">

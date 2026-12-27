@@ -11,9 +11,10 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { CopyMorphButton } from "@/components/ui/copy-morph-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Copy, Download, Loader2, Check, Sparkles } from "lucide-react";
+import { Plus, Download, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 interface BatchGenerateDialogProps {
@@ -31,7 +32,6 @@ export function BatchGenerateDialog({ onSuccess }: BatchGenerateDialogProps) {
     const [open, setOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [generatedCodes, setGeneratedCodes] = useState<GeneratedCode[]>([]);
-    const [copiedAll, setCopiedAll] = useState(false);
 
     // 表单状态（仅前缀、数量、上限、有效期、备注用途，无积分）
     const [prefix, setPrefix] = useState("SCHOLAR");
@@ -71,14 +71,6 @@ export function BatchGenerateDialog({ onSuccess }: BatchGenerateDialogProps) {
         } finally {
             setIsLoading(false);
         }
-    };
-
-    const handleCopyAll = () => {
-        const text = generatedCodes.map((c) => c.code).join("\n");
-        navigator.clipboard.writeText(text);
-        setCopiedAll(true);
-        toast.success("已复制全部邀请码到剪贴板");
-        setTimeout(() => setCopiedAll(false), 2000);
     };
 
     const handleExportCSV = () => {
@@ -151,24 +143,16 @@ export function BatchGenerateDialog({ onSuccess }: BatchGenerateDialogProps) {
                         </div>
 
                         <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={handleCopyAll}
-                                className="flex-1"
-                            >
-                                {copiedAll ? (
-                                    <>
-                                        <Check className="w-4 h-4 mr-2 text-green-500" />
-                                        已复制到剪贴板
-                                    </>
-                                ) : (
-                                    <>
-                                        <Copy className="w-4 h-4 mr-2" />
-                                        一键复制全部
-                                    </>
-                                )}
-                            </Button>
+                            <CopyMorphButton
+                                valueToCopy={generatedCodes.map((c) => c.code).join("\n")}
+                                showLabel
+                                idleLabel="一键复制全部"
+                                copiedLabel="已复制到剪贴板"
+                                surface="glass"
+                                auraTone="emerald"
+                                className="flex-1 h-9 px-4 text-xs"
+                                onCopied={() => toast.success("已复制全部邀请码到剪贴板")}
+                            />
                             <Button
                                 type="button"
                                 variant="outline"

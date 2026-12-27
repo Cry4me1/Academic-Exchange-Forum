@@ -71,7 +71,7 @@ export const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
             <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: -4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                className="z-50 w-64 overflow-hidden rounded-xl border border-border/70 bg-card/95 p-3 text-center shadow-xl backdrop-blur-xl"
+                className="z-50 w-64 overflow-hidden rounded-2xl border-0 bg-white/85 dark:bg-zinc-900/85 p-3 text-center shadow-[0_12px_40px_-4px_rgba(0,0,0,0.12),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_12px_40px_-4px_rgba(0,0,0,0.6),inset_0_1px_0.5px_rgba(255,255,255,0.12)] backdrop-blur-2xl"
             >
                 <p className="text-xs text-muted-foreground">未找到匹配的学者或助手</p>
             </motion.div>
@@ -84,10 +84,10 @@ export const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="z-50 flex w-72 flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/95 p-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10"
+            className="z-50 flex w-72 flex-col overflow-hidden rounded-2xl border-0 bg-white/88 dark:bg-zinc-900/88 p-1.5 shadow-[0_12px_40px_-4px_rgba(0,0,0,0.14),inset_0_1px_1px_rgba(255,255,255,0.92)] dark:shadow-[0_12px_40px_-4px_rgba(0,0,0,0.65),inset_0_1px_0.5px_rgba(255,255,255,0.14)] backdrop-blur-2xl"
         >
             {/* Header / 快捷键提示 */}
-            <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-border/40 text-[11px] font-medium text-muted-foreground">
+            <div className="flex items-center justify-between px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground">
                 <span className="flex items-center gap-1">
                     <Users className="h-3 w-3 text-primary" />
                     提及学者或助手
@@ -97,6 +97,7 @@ export const MentionList = forwardRef<any, MentionListProps>((props, ref) => {
                     <span className="flex items-center">↵ 选择</span>
                 </span>
             </div>
+            <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent mb-1" />
 
             {/* 滚动列表 */}
             <div className="max-h-[280px] overflow-y-auto p-1 space-y-1 scrollbar-thin scrollbar-thumb-muted">

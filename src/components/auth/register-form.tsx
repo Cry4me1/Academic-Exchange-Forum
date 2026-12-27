@@ -3,12 +3,15 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LiquidLoader } from "@/components/ui/liquid-loader";
+import { PasswordStrengthInput } from "@/components/ui/password-strength-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
     DIVIDER_H,
     OBSIDIAN_CTA,
     SERIF_STACK,
 } from "@/components/landing/liquid-glass";
+import { prefersReducedMotionNow } from "@/lib/motion-tokens";
 import type { RegistrationMode } from "@/lib/invite/service";
 import { cn } from "@/lib/utils";
 import {
@@ -26,7 +29,6 @@ import {
     Globe,
     GraduationCap,
     KeyRound,
-    Loader2,
     Lock,
     Mail,
     RefreshCw,
@@ -85,8 +87,33 @@ export function RegisterForm({
 
     const emailTurnstileRef = useRef<TurnstileWidgetRef>(null);
     const usernameTurnstileRef = useRef<TurnstileWidgetRef>(null);
+    const inviteFieldRef = useRef<HTMLDivElement>(null);
+    const prevInviteStatusRef = useRef<InviteCheckState["status"]>("idle");
     const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const resendTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+    useEffect(() => {
+        const wasStatus = prevInviteStatusRef.current;
+        prevInviteStatusRef.current = inviteCheck.status;
+        if (
+            inviteCheck.status === "invalid" &&
+            wasStatus !== "invalid" &&
+            inviteFieldRef.current &&
+            !prefersReducedMotionNow()
+        ) {
+            inviteFieldRef.current.animate?.(
+                [
+                    { transform: "translateX(0px)" },
+                    { transform: "translateX(-8px)" },
+                    { transform: "translateX(7px)" },
+                    { transform: "translateX(-5px)" },
+                    { transform: "translateX(3px)" },
+                    { transform: "translateX(0px)" },
+                ],
+                { duration: 380, easing: "ease-out" }
+            );
+        }
+    }, [inviteCheck.status]);
 
     const initialInviteCode =
         searchParams.get("invite") || searchParams.get("ref") || "";
@@ -457,7 +484,7 @@ export function RegisterForm({
                         />
                         {isResending ? (
                             <>
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <LiquidLoader variant="tide-ring" size={16} className="text-current" label="发送中" />
                                 <span>正在重新发送...</span>
                             </>
                         ) : resendCooldown > 0 ? (
@@ -573,7 +600,7 @@ export function RegisterForm({
                     )}
                 </Label>
             </div>
-            <div className="group/field relative">
+            <div ref={inviteFieldRef} className="group/field relative">
                 <Ticket className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 transition-colors group-focus-within/field:text-zinc-700 dark:group-focus-within/field:text-zinc-200" />
                 <Input
                     id={inputId}
@@ -593,7 +620,7 @@ export function RegisterForm({
                 />
                 <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center">
                     {inviteCheck.status === "checking" && (
-                        <Loader2 className="w-4 h-4 animate-spin text-zinc-400" />
+                        <LiquidLoader variant="tide-ring" size={16} className="text-zinc-400" label="核验邀请码中" />
                     )}
                     {inviteCheck.status === "valid" && (
                         <Check className="w-4 h-4 text-emerald-500" />
@@ -754,17 +781,15 @@ export function RegisterForm({
                             >
                                 登录密码
                             </Label>
-                            <div className="group/field relative">
-                                <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 transition-colors group-focus-within/field:text-zinc-700 dark:group-focus-within/field:text-zinc-200" />
-                                <Input
-                                    id="email-reg-password"
-                                    type="password"
-                                    placeholder="设置登录密码（至少 6 位）"
-                                    aria-invalid={!!emailErrors.password}
-                                    className="pl-10 h-11"
-                                    {...registerEmail("password")}
-                                />
-                            </div>
+                            <PasswordStrengthInput
+                                id="email-reg-password"
+                                placeholder="设置登录密码（至少 6 位）"
+                                aria-invalid={!!emailErrors.password}
+                                leadingIcon={<KeyRound className="w-4 h-4" />}
+                                showStrengthMeter
+                                value={watchEmail("password") ?? ""}
+                                {...registerEmail("password")}
+                            />
                             {emailErrors.password && (
                                 <p className="text-xs font-medium text-rose-600 dark:text-rose-400 pl-1">
                                     {emailErrors.password.message}
@@ -780,19 +805,15 @@ export function RegisterForm({
                             >
                                 确认密码
                             </Label>
-                            <div className="group/field relative">
-                                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 transition-colors group-focus-within/field:text-zinc-700 dark:group-focus-within/field:text-zinc-200" />
-                                <Input
-                                    id="email-reg-confirmPassword"
-                                    type="password"
-                                    placeholder="再次输入密码"
-                                    aria-invalid={
-                                        !!emailErrors.confirmPassword
-                                    }
-                                    className="pl-10 h-11"
-                                    {...registerEmail("confirmPassword")}
-                                />
-                            </div>
+                            <PasswordStrengthInput
+                                id="email-reg-confirmPassword"
+                                placeholder="再次输入密码"
+                                aria-invalid={!!emailErrors.confirmPassword}
+                                leadingIcon={<Lock className="w-4 h-4" />}
+                                showStrengthMeter={false}
+                                value={watchEmail("confirmPassword") ?? ""}
+                                {...registerEmail("confirmPassword")}
+                            />
                             {emailErrors.confirmPassword && (
                                 <p className="text-xs font-medium text-rose-600 dark:text-rose-400 pl-1">
                                     {emailErrors.confirmPassword.message}
@@ -850,7 +871,7 @@ export function RegisterForm({
                                 />
                                 {isLoading ? (
                                     <>
-                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                        <LiquidLoader variant="tide-ring" size={16} className="text-current" label="核验中" />
                                         <span>学术身份核验中...</span>
                                     </>
                                 ) : (
@@ -931,17 +952,15 @@ export function RegisterForm({
                             >
                                 设置密码
                             </Label>
-                            <div className="group/field relative">
-                                <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 transition-colors group-focus-within/field:text-zinc-700 dark:group-focus-within/field:text-zinc-200" />
-                                <Input
-                                    id="uname-reg-password"
-                                    type="password"
-                                    placeholder="设置登录密码（至少 6 位）"
-                                    aria-invalid={!!usernameErrors.password}
-                                    className="pl-10 h-11"
-                                    {...registerUsername("password")}
-                                />
-                            </div>
+                            <PasswordStrengthInput
+                                id="uname-reg-password"
+                                placeholder="设置登录密码（至少 6 位）"
+                                aria-invalid={!!usernameErrors.password}
+                                leadingIcon={<KeyRound className="w-4 h-4" />}
+                                showStrengthMeter
+                                value={watchUsername("password") ?? ""}
+                                {...registerUsername("password")}
+                            />
                             {usernameErrors.password && (
                                 <p className="text-xs font-medium text-rose-600 dark:text-rose-400 pl-1">
                                     {usernameErrors.password.message}
@@ -957,19 +976,15 @@ export function RegisterForm({
                             >
                                 确认密码
                             </Label>
-                            <div className="group/field relative">
-                                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 transition-colors group-focus-within/field:text-zinc-700 dark:group-focus-within/field:text-zinc-200" />
-                                <Input
-                                    id="uname-reg-confirmPassword"
-                                    type="password"
-                                    placeholder="再次输入密码"
-                                    aria-invalid={
-                                        !!usernameErrors.confirmPassword
-                                    }
-                                    className="pl-10 h-11"
-                                    {...registerUsername("confirmPassword")}
-                                />
-                            </div>
+                            <PasswordStrengthInput
+                                id="uname-reg-confirmPassword"
+                                placeholder="再次输入密码"
+                                aria-invalid={!!usernameErrors.confirmPassword}
+                                leadingIcon={<Lock className="w-4 h-4" />}
+                                showStrengthMeter={false}
+                                value={watchUsername("confirmPassword") ?? ""}
+                                {...registerUsername("confirmPassword")}
+                            />
                             {usernameErrors.confirmPassword && (
                                 <p className="text-xs font-medium text-rose-600 dark:text-rose-400 pl-1">
                                     {usernameErrors.confirmPassword.message}
@@ -1029,7 +1044,7 @@ export function RegisterForm({
                                 />
                                 {isLoading ? (
                                     <>
-                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                        <LiquidLoader variant="tide-ring" size={16} className="text-current" label="核验中" />
                                         <span>学术身份核验中...</span>
                                     </>
                                 ) : (

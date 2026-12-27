@@ -5,7 +5,7 @@ import { ArrowDown, BadgeCheck, Sparkles } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AnimatedCounter } from "../AnimatedCounter";
 import { DissolvingDivider, GlassStageCard } from "../ActShell";
-import { MOTION_EASINGS } from "@/lib/motion-tokens";
+import { MOTION_EASINGS, prefersReducedMotionNow } from "@/lib/motion-tokens";
 import type { AnnualReportRecord } from "@/lib/annual-2026/types";
 
 interface SceneProps {
@@ -235,6 +235,31 @@ export function Scene1Prologue({ report, onNext }: Readonly<SceneProps>) {
 
       <motion.button
         type="button"
+        onPointerDown={(e) => {
+          if (prefersReducedMotionNow()) return;
+          const btn = e.currentTarget;
+          const rect = btn.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const size = Math.max(rect.width, rect.height) * 1.4;
+          const ring = document.createElement("span");
+          ring.setAttribute("aria-hidden", "true");
+          ring.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px;margin-left:${-size / 2}px;margin-top:${-size / 2}px;border-radius:9999px;pointer-events:none;background:radial-gradient(circle,rgba(56,189,248,0.42) 0%,rgba(255,255,255,0.28) 45%,transparent 72%);opacity:0.85;transform:scale(0);`;
+          btn.appendChild(ring);
+          const anim = ring.animate?.(
+            [
+              { transform: "scale(0.08)", opacity: 0.78 },
+              { transform: "scale(1.15)", opacity: 0 },
+            ],
+            { duration: 500, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
+          );
+          if (anim) {
+            anim.onfinish = () => ring.remove();
+            anim.oncancel = () => ring.remove();
+          } else {
+            ring.remove();
+          }
+        }}
         onClick={onNext}
         initial={{ opacity: 0, transform: `translateY(${enterY}px)` }}
         animate={{ opacity: 1, transform: "translateY(0px)" }}
@@ -245,10 +270,11 @@ export function Scene1Prologue({ report, onNext }: Readonly<SceneProps>) {
         }}
         whileHover={reduced ? undefined : { scale: 1.03 }}
         whileTap={{ scale: 0.96 }}
-        className="mt-7 inline-flex items-center gap-2 px-6 py-2.5 rounded-full border-0 bg-white/95 text-zinc-950 font-medium text-sm shadow-[0_8px_32px_-4px_rgba(125,211,252,0.5),inset_0_1px_1px_rgba(255,255,255,1)] cursor-pointer transition-colors hover:bg-white"
+        className="relative overflow-hidden mt-7 inline-flex items-center gap-2 px-6 py-2.5 rounded-full border-0 bg-white/95 text-zinc-950 font-medium text-sm shadow-[0_8px_32px_-4px_rgba(125,211,252,0.5),inset_0_1px_1px_rgba(255,255,255,1)] cursor-pointer transition-colors [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white"
       >
-        <span>开启我的 2026 回顾</span>
+        <span className="relative z-10">开启我的 2026 回顾</span>
         <motion.span
+          className="relative z-10"
           animate={reduced ? undefined : { y: [0, 2.5, 0] }}
           transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
         >

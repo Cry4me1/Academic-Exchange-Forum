@@ -241,10 +241,10 @@ export function PostCoverUploader({
                                                     setIsExtractPopoverOpen(false);
                                                     toast.success("已采用正文图片为封面");
                                                 }}
-                                                className={`relative aspect-[16/9] rounded-md overflow-hidden border transition-all ${
+                                                className={`relative aspect-[16/9] rounded-2xl overflow-hidden border-0 transition-all ${
                                                     isSelected
-                                                        ? "border-primary ring-2 ring-primary/30"
-                                                        : "border-border/60 hover:border-primary/50 hover:scale-[1.03]"
+                                                        ? "shadow-[0_0_0_2px_rgba(14,165,233,0.65),0_4px_14px_rgba(14,165,233,0.22)]"
+                                                        : "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] hover:scale-[1.03]"
                                                 }`}
                                             >
                                                 <Image
@@ -312,7 +312,7 @@ export function PostCoverUploader({
 
                                 {/* 实时缩略图预览与连通性检测 */}
                                 {urlInput.trim().startsWith("http") && (
-                                    <div className="rounded-xl border border-border/80 overflow-hidden bg-muted/20 p-2.5 space-y-2">
+                                    <div className="rounded-2xl border-0 overflow-hidden bg-zinc-100/60 dark:bg-white/[0.04] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)] p-2.5 space-y-2">
                                         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                                             <span className="font-medium">链接解析预览</span>
                                             {urlPreviewError ? (
@@ -325,7 +325,7 @@ export function PostCoverUploader({
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="relative aspect-[16/9] w-full rounded-lg overflow-hidden border border-border/50 bg-black/5 dark:bg-black/30 flex items-center justify-center">
+                                        <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden border-0 bg-black/5 dark:bg-black/30 flex items-center justify-center">
                                             {/* eslint-disable-next-line @next/next/no-img-element */}
                                             <img
                                                 src={urlInput.trim()}

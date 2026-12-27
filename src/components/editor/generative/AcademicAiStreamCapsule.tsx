@@ -1,10 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { BrainCircuit, Feather, Sparkles, Square } from "lucide-react";
+import { LiquidLoader } from "@/components/ui/liquid-loader";
+import { Sparkles, Square } from "lucide-react";
 
 interface AcademicAiStreamCapsuleProps {
     isLoading: boolean;
@@ -34,6 +35,7 @@ export function AcademicAiStreamCapsule({
     isThinkingMode = false,
 }: AcademicAiStreamCapsuleProps) {
     const [stageIndex, setStageIndex] = useState(0);
+    const prefersReducedMotion = useReducedMotion();
     const hasCompletion = completion.length > 0;
     const stages = isThinkingMode ? REASONING_STAGES : FAST_STAGES;
 
@@ -53,7 +55,7 @@ export function AcademicAiStreamCapsule({
 
     return (
         <div className="relative w-full overflow-hidden bg-zinc-50/90 dark:bg-zinc-950/90 text-zinc-900 dark:text-zinc-100 select-none">
-            {/* 顶端 1.5px 发丝级微流光天际线 (Hairline Horizon Beam) */}
+            {/* 顶端 1.5px 发丝级微流光天际线 (GPU transform 驱动) */}
             {isLoading && (
                 <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-zinc-200 dark:bg-zinc-800/80 overflow-hidden z-20">
                     <motion.div
@@ -62,14 +64,20 @@ export function AcademicAiStreamCapsule({
                                 ? "h-full w-1/3 bg-gradient-to-r from-transparent via-violet-500/70 dark:via-violet-400/80 to-transparent"
                                 : "h-full w-1/3 bg-gradient-to-r from-transparent via-zinc-500/60 dark:via-zinc-300/80 to-transparent"
                         }
-                        animate={{
-                            x: ["-100%", "300%"],
-                        }}
-                        transition={{
-                            repeat: Infinity,
-                            duration: isThinkingMode ? 2.6 : 2.0,
-                            ease: "easeInOut",
-                        }}
+                        animate={
+                            prefersReducedMotion
+                                ? { opacity: 0.6 }
+                                : { transform: ["translateX(-100%)", "translateX(300%)"] }
+                        }
+                        transition={
+                            prefersReducedMotion
+                                ? { duration: 0.2 }
+                                : {
+                                      repeat: Infinity,
+                                      duration: isThinkingMode ? 2.6 : 2.0,
+                                      ease: "easeInOut",
+                                  }
+                        }
                     />
                 </div>
             )}
@@ -78,36 +86,32 @@ export function AcademicAiStreamCapsule({
             {isLoading && !hasCompletion && (
                 <div className="px-4 py-5 flex flex-col gap-3.5">
                     <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            {isThinkingMode ? (
-                                <BrainCircuit className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400 animate-pulse" />
-                            ) : (
-                                <Feather className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" />
-                            )}
+                        <div className="flex items-center gap-2.5">
+                            <LiquidLoader
+                                variant="paper-fold"
+                                size={18}
+                                className={
+                                    isThinkingMode
+                                        ? "text-violet-600 dark:text-violet-400"
+                                        : "text-zinc-600 dark:text-zinc-300"
+                                }
+                                label={isThinkingMode ? "深度推演中" : "撰写中"}
+                            />
                             <span className="text-[11px] font-mono tracking-wider text-zinc-500 dark:text-zinc-400">
                                 {isThinkingMode ? "Deep Reasoning 深度推演中" : "Scholarly 极速撰写中"}
                             </span>
                         </div>
 
-                        {/* 三点珍珠极简呼吸 (Trinity Pulse，替代俗套能量柱) */}
-                        <div className="flex items-center gap-1.5 px-1.5 py-0.5">
-                            {[0, 1, 2].map((i) => (
-                                <motion.span
-                                    key={i}
-                                    className="w-1.5 h-1.5 rounded-full bg-zinc-600 dark:bg-zinc-300"
-                                    animate={{
-                                        opacity: [0.25, 0.9, 0.25],
-                                        scale: [0.9, 1.15, 0.9],
-                                    }}
-                                    transition={{
-                                        duration: 1.4,
-                                        repeat: Infinity,
-                                        delay: i * 0.25,
-                                        ease: "easeInOut",
-                                    }}
-                                />
-                            ))}
-                        </div>
+                        <LiquidLoader
+                            variant="dot-field"
+                            size={14}
+                            className={
+                                isThinkingMode
+                                    ? "text-violet-500/80 dark:text-violet-400/80"
+                                    : "text-zinc-500/80 dark:text-zinc-400/80"
+                            }
+                            label="思考中"
+                        />
                     </div>
 
                     {/* 学者三段式沉思文字轮播 */}
@@ -129,10 +133,10 @@ export function AcademicAiStreamCapsule({
                         </AnimatePresence>
                     </div>
 
-                    {/* 雅致发丝骨架条 (Shimmer Skeletons) */}
-                    <div className="space-y-2 pt-1 opacity-70">
-                        <div className="h-2 w-11/12 rounded-xs bg-zinc-200/70 dark:bg-zinc-800/70 animate-pulse" />
-                        <div className="h-2 w-8/12 rounded-xs bg-zinc-200/50 dark:bg-zinc-800/50 animate-pulse [animation-delay:200ms]" />
+                    {/* 雅致发丝骨架条 (GPU translate3d Shimmer) */}
+                    <div className="space-y-2 pt-1 opacity-75">
+                        <div className="h-2 w-11/12 rounded-full bg-zinc-200/70 dark:bg-zinc-800/70 liquid-skeleton-shimmer" />
+                        <div className="h-2 w-8/12 rounded-full bg-zinc-200/50 dark:bg-zinc-800/50 liquid-skeleton-shimmer" />
                     </div>
                 </div>
             )}
@@ -155,7 +159,8 @@ export function AcademicAiStreamCapsule({
                     </ScrollArea>
 
                     {/* 底部极简状态与打断操作栏 */}
-                    <div className="flex items-center justify-between px-3.5 py-2 border-t border-zinc-200/60 dark:border-zinc-800/60 bg-zinc-100/50 dark:bg-zinc-900/40 text-[11px] text-zinc-400 font-mono">
+                    <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
+                    <div className="flex items-center justify-between px-3.5 py-2 bg-zinc-100/50 dark:bg-zinc-900/40 text-[11px] text-zinc-400 font-mono">
                         <div className="flex items-center gap-1.5">
                             {isLoading ? (
                                 <>

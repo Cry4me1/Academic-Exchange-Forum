@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { bannerGradients } from "@/components/profile/banner-selector";
+import { MistWindowBackdrop } from "@/components/motion/MistWindowBackdrop";
 import { completeOnboarding } from "@/actions/onboarding";
 import { ProfileFormData } from "./Step2ProfileQuickStart";
 import confetti from "canvas-confetti";
@@ -189,11 +190,8 @@ export function Step3ThemeStudio({
                 currentGradientObj.class
             )}
         >
-            {/* 全局背景氛围高斯光斑（纯白环境光） */}
-            <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-                <div className="absolute top-[-10%] left-[-10%] w-[45%] h-[45%] bg-white/35 dark:bg-white/[0.06] rounded-full blur-[120px]" />
-                <div className="absolute bottom-[-10%] right-[5%] w-[40%] h-[40%] bg-white/25 dark:bg-white/[0.04] rounded-full blur-[110px]" />
-            </div>
+            {/* 学术雾窗氛围叠层（融合所选空间主题色温） */}
+            <MistWindowBackdrop variant="welcome" mode="overlay" />
 
             {/* 顶栏：返回 + 步骤胶囊 */}
             <header className="relative z-30 mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 sm:px-6 pt-5">

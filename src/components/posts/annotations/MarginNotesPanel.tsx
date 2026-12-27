@@ -265,7 +265,8 @@ export function MarginNotesPanel({
                                 </div>
 
                                 {/* 底部元数据与操作条 */}
-                                <div className="flex items-center justify-between text-[11px] text-muted-foreground/75 pt-1.5 border-t border-zinc-200/50 dark:border-zinc-800/50">
+                                <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent mb-1.5" />
+                                <div className="flex items-center justify-between text-[11px] text-muted-foreground/75 pt-0.5">
                                     <span suppressHydrationWarning>
                                         {formatDate(annotation.created_at)}
                                     </span>
@@ -324,7 +325,7 @@ export function MarginNotesPanel({
 
                                 {/* 嵌套回复微线程列表 */}
                                 {annotation.replies && annotation.replies.length > 0 && (
-                                    <div className="mt-2.5 pt-2 space-y-2 border-t border-zinc-100 dark:border-zinc-800/40 pl-2.5 border-l-2 border-l-primary/20">
+                                    <div className="mt-2.5 pt-2 space-y-2 pl-2.5 shadow-[inset_2px_0_0_rgba(14,165,233,0.28)]">
                                         {annotation.replies.map((reply) => (
                                             <div key={reply.id} className="space-y-1">
                                                 <div className="flex items-center gap-1.5">
@@ -353,7 +354,7 @@ export function MarginNotesPanel({
                                 {replyingId === annotation.id && (
                                     <div
                                         onClick={(e) => e.stopPropagation()}
-                                        className="mt-3 pt-2 border-t border-zinc-200/60 dark:border-zinc-800/60 flex items-center gap-1.5"
+                                        className="mt-3 pt-2 flex items-center gap-1.5"
                                     >
                                         <input
                                             type="text"

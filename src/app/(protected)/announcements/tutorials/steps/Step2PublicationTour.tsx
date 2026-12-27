@@ -3,6 +3,7 @@
 import { useState, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
+import { CopyMorphButton } from "@/components/ui/copy-morph-button";
 import {
     Dialog,
     DialogContent,
@@ -20,8 +21,6 @@ import {
     ListTree,
     Sparkles,
     Loader2,
-    Copy,
-    Check,
     FileText,
     ChevronRight,
 } from "lucide-react";
@@ -253,17 +252,6 @@ export function Step2PublicationTour({
     const handleOpenExport = () => {
         setShowExportDialog(true);
         onCompleteTask("pdf-dialog");
-    };
-
-    const handleCopyBibtex = async () => {
-        try {
-            await navigator.clipboard.writeText(BIBTEX_SNIPPET);
-            setCopiedBibtex(true);
-            toast.success("BibTeX 引用代码已复制到剪贴板");
-            setTimeout(() => setCopiedBibtex(false), 2000);
-        } catch {
-            toast.error("复制失败，请手动选中复制");
-        }
     };
 
     const handleTriggerSandboxPrint = () => {
@@ -630,20 +618,16 @@ export function Step2PublicationTour({
 
                     {/* 弹窗底部动作栏 */}
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={handleCopyBibtex}
-                            className="h-9 px-4 rounded-full border-0 text-xs font-medium bg-zinc-900/[0.05] hover:bg-zinc-900/[0.09] dark:bg-white/[0.06] dark:hover:bg-white/[0.1] gap-1.5 active:scale-[0.97] cursor-pointer"
-                        >
-                            {copiedBibtex ? (
-                                <Check className="h-3.5 w-3.5 text-emerald-500" />
-                            ) : (
-                                <Copy className="h-3.5 w-3.5" />
-                            )}
-                            <span>{copiedBibtex ? "已复制 BibTeX" : "复制 BibTeX 引用"}</span>
-                        </Button>
+                        <CopyMorphButton
+                            valueToCopy={BIBTEX_SNIPPET}
+                            showLabel
+                            idleLabel="复制 BibTeX 引用"
+                            copiedLabel="已复制 BibTeX"
+                            surface="glass"
+                            auraTone="emerald"
+                            className="h-9 px-4 text-xs"
+                            onCopied={() => toast.success("BibTeX 引用代码已复制到剪贴板")}
+                        />
 
                         <div className="flex items-center gap-2">
                             <Button

@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { EASE_SNAPPY, TOOLTIP_GLASS } from "@/lib/liquid-glass-tokens";
 import { cn } from "@/lib/utils";
 
 interface GlassHoverTooltipProps {
@@ -26,6 +28,7 @@ export function GlassHoverTooltip({
     align = "center",
 }: GlassHoverTooltipProps) {
     const triggerRef = useRef<HTMLSpanElement>(null);
+    const prefersReducedMotion = useReducedMotion();
     const [mounted, setMounted] = useState(false);
     const [coords, setCoords] = useState<{
         x: number;
@@ -123,22 +126,38 @@ export function GlassHoverTooltip({
             {mounted &&
                 !disabled &&
                 content &&
-                coords &&
                 createPortal(
-                    <div
-                        style={{ left: coords.x, top: coords.y }}
-                        className={cn(
-                            "fixed z-50 pointer-events-none select-none",
-                            translateXClass,
-                            coords.placeBelow ? "translate-y-0" : "-translate-y-full",
-                            "rounded-2xl border-0 px-3.5 py-2.5 text-xs",
-                            "bg-white/94 dark:bg-zinc-900/94 text-zinc-800 dark:text-zinc-100 backdrop-blur-2xl",
-                            "shadow-[0_12px_32px_-4px_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.98)]",
-                            "dark:shadow-[0_12px_32px_-4px_rgba(0,0,0,0.55),inset_0_1px_0.5px_rgba(255,255,255,0.18)]"
+                    <AnimatePresence>
+                        {coords && (
+                            <motion.div
+                                initial={
+                                    prefersReducedMotion
+                                        ? { opacity: 0 }
+                                        : { opacity: 0, scale: 0.96 }
+                                }
+                                animate={
+                                    prefersReducedMotion
+                                        ? { opacity: 1 }
+                                        : { opacity: 1, scale: 1 }
+                                }
+                                exit={
+                                    prefersReducedMotion
+                                        ? { opacity: 0 }
+                                        : { opacity: 0, scale: 0.97 }
+                                }
+                                transition={{ duration: 0.12, ease: EASE_SNAPPY }}
+                                style={{ left: coords.x, top: coords.y }}
+                                className={cn(
+                                    "fixed z-50 pointer-events-none select-none px-3.5 py-2.5 text-xs will-change-transform",
+                                    translateXClass,
+                                    coords.placeBelow ? "translate-y-0" : "-translate-y-full",
+                                    TOOLTIP_GLASS
+                                )}
+                            >
+                                {content}
+                            </motion.div>
                         )}
-                    >
-                        {content}
-                    </div>,
+                    </AnimatePresence>,
                     document.body
                 )}
         </>

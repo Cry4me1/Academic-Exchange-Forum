@@ -324,7 +324,7 @@ export function LiquidPythonSandbox() {
                     <img
                       src={`data:image/png;base64,${img}`}
                       alt={`Matplotlib Output ${idx + 1}`}
-                      className="w-full h-auto rounded-lg"
+                      className="w-full h-auto rounded-2xl"
                     />
                   </div>
                 ))}

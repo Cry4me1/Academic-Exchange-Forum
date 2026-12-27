@@ -103,7 +103,7 @@ export function NotificationItem({
         <div
             onClick={handleClick}
             className={cn(
-                "flex items-start gap-3 p-3 rounded-lg cursor-pointer transition-colors group",
+                "flex items-start gap-3 p-3 rounded-2xl cursor-pointer transition-colors group",
                 notification.is_read
                     ? "hover:bg-muted/50"
                     : "bg-primary/5 hover:bg-primary/10",

@@ -68,7 +68,7 @@ function getRoleBadge(role: DanmakuRecord["role"], challengerName?: string, oppo
             );
         default:
             return (
-                <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 bg-muted text-muted-foreground border-border/50">
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 rounded-full border-0 bg-muted text-muted-foreground">
                     观众
                 </Badge>
             );
@@ -100,7 +100,7 @@ export function DanmakuHistoryPanel({
                 </Button>
             </SheetTrigger>
             <SheetContent className="w-[360px] sm:w-[420px] p-0 flex flex-col">
-                <SheetHeader className="px-5 pt-5 pb-3 border-b border-border/50">
+                <SheetHeader className="px-5 pt-5 pb-3">
                     <SheetTitle className="flex items-center gap-2 text-base">
                         <MessageSquareText className="h-4.5 w-4.5 text-primary" />
                         实时弹幕记录
@@ -109,6 +109,7 @@ export function DanmakuHistoryPanel({
                         共 {records.length} 条弹幕消息
                     </SheetDescription>
                 </SheetHeader>
+                <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
 
                 <ScrollArea className="flex-1 px-3">
                     <div className="py-3 space-y-1">
@@ -126,7 +127,7 @@ export function DanmakuHistoryPanel({
                                         initial={{ opacity: 0, y: -8 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ duration: 0.15 }}
-                                        className="group flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-muted/40 transition-colors"
+                                        className="group flex items-start gap-2.5 p-2.5 rounded-2xl hover:bg-muted/40 transition-colors"
                                     >
                                         <Avatar className="h-7 w-7 mt-0.5 shrink-0">
                                             <AvatarImage src={record.avatar_url} />

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useRef, useCallback, useEffect } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Check, Plus, Tag, X, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { MOTION_SPRINGS, prefersReducedMotionNow } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 
 export const DEFAULT_ACADEMIC_TAGS = [
@@ -55,6 +56,22 @@ function LiquidGlassPill({
 }) {
     const buttonRef = useRef<HTMLButtonElement>(null);
     const [isHovered, setIsHovered] = useState(false);
+    const prefersReducedMotion = useReducedMotion();
+
+    useEffect(() => {
+        if (!shaking || !buttonRef.current || prefersReducedMotionNow()) return;
+        buttonRef.current.animate?.(
+            [
+                { transform: "translateX(0px)" },
+                { transform: "translateX(-4px)" },
+                { transform: "translateX(4px)" },
+                { transform: "translateX(-2.5px)" },
+                { transform: "translateX(2.5px)" },
+                { transform: "translateX(0px)" },
+            ],
+            { duration: 320, easing: "ease-out" }
+        );
+    }, [shaking]);
 
     // 原生注入鼠标坐标，120fps 无丢帧响应
     const updateMouseCoords = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
@@ -94,18 +111,17 @@ function LiquidGlassPill({
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             disabled={disabled}
-            whileTap={disabled ? undefined : { scale: 0.96 }}
-            animate={{
-                // 选中态轻微悬浮，纯 GPU 合成层变换
-                y: isSelected ? -2.5 : 0,
-                x: shaking ? [0, -3, 3, -2, 2, 0] : 0,
-            }}
-            transition={{
-                type: "spring",
-                stiffness: 420,
-                damping: 26,
-                mass: 0.8,
-            }}
+            whileTap={disabled || prefersReducedMotion ? undefined : { scale: 0.96 }}
+            animate={
+                prefersReducedMotion
+                    ? undefined
+                    : {
+                          transform: isSelected
+                              ? "translateY(-2px)"
+                              : "translateY(0px)",
+                      }
+            }
+            transition={MOTION_SPRINGS.fluidPill}
             className={cn(
                 // 彻底无硬边框（无 border 类）：依靠圆润水滴形态、通透毛玻璃与极微弱表面反光建立边界
                 "group relative inline-flex items-center gap-1.5 px-3.5 h-[32px] rounded-full text-xs font-medium cursor-pointer overflow-hidden outline-none select-none shrink-0 transition-colors duration-200",
@@ -123,20 +139,20 @@ function LiquidGlassPill({
                       ]
                     : [
                           // 未选中态：彻底无硬边框的冷感磨砂水晶凝胶
-                          "bg-zinc-200/50 hover:bg-zinc-200/80 dark:bg-white/[0.06] dark:hover:bg-white/[0.12]",
-                          "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100",
+                          "bg-zinc-200/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-200/80 dark:bg-white/[0.06] dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.12]",
+                          "text-zinc-600 [@media(hover:hover)_and_(pointer:fine)]:hover:text-zinc-950 dark:text-zinc-400 dark:[@media(hover:hover)_and_(pointer:fine)]:hover:text-zinc-100",
                           "backdrop-blur-md",
                           // 纯靠水滴表面张力曲面漫光体现形体，无生硬描边
                           "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9),inset_0_-1px_0.5px_rgba(0,0,0,0.02),0_1px_2px_rgba(0,0,0,0.03)]",
                           "dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.14),0_1px_2px_rgba(0,0,0,0.25)]",
-                          isDisabledForNew && "opacity-40 hover:opacity-60 cursor-pointer",
+                          isDisabledForNew && "opacity-40 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-60 cursor-pointer",
                       ]
             )}
         >
-            {/* 1. 【无边界光标纯实时反射】：纯白水银流光，柔和羽化漫射，随鼠标精准移动 */}
+            {/* 1. 【无边界光标纯实时反射】：纯白水银流光，柔和羽化漫射，随鼠标精准移动（仅精细指针且未启用减弱动态） */}
             <div
                 className={cn(
-                    "pointer-events-none absolute inset-0 transition-opacity duration-150",
+                    "pointer-events-none absolute inset-0 transition-opacity duration-150 [@media(hover:none)]:hidden motion-reduce:hidden",
                     isHovered ? "opacity-100" : "opacity-0"
                 )}
                 style={{
@@ -149,13 +165,13 @@ function LiquidGlassPill({
             <AnimatePresence>
                 {isSelected && (
                     <>
-                        {/* 扩散漫射柔光层 */}
+                        {/* 扩散漫射单色天青微光晕（遵守单色微光晕规范） */}
                         <motion.span
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.8 }}
-                            transition={{ duration: 0.3, ease: "easeOut" }}
-                            className="pointer-events-none absolute -inset-1.5 -z-10 rounded-full blur-md bg-gradient-to-r from-sky-400/30 via-indigo-400/20 to-teal-400/25 dark:from-sky-400/40 dark:via-blue-500/30 dark:to-teal-300/35"
+                            transition={{ duration: 0.28, ease: "easeOut" }}
+                            className="pointer-events-none absolute -inset-1.5 -z-10 rounded-full blur-md bg-sky-400/20 dark:bg-sky-400/28"
                             aria-hidden="true"
                         />
                         {/* 贴身微亮高光圈 */}
@@ -251,7 +267,7 @@ export function LiquidTagSelector({
             {/* 顶栏信息：标签标题 + 动态计数 */}
             <div className="flex items-center justify-between h-6">
                 <div className="flex items-center gap-1.5">
-                    <div className="p-1 rounded-md bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400">
+                    <div className="p-1.5 rounded-full bg-zinc-100/80 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400">
                         <Tag className="h-3.5 w-3.5" strokeWidth={2} />
                     </div>
                     <label className="text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
@@ -261,7 +277,7 @@ export function LiquidTagSelector({
 
                 <div className="flex items-center gap-1.5 text-xs h-6">
                     {isFull ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.65)]">
                             <Sparkles className="w-3 h-3 animate-pulse" />
                             已选 {selectedTags.length}/{maxTags} (已满)
                         </span>

@@ -150,7 +150,7 @@ export function LinkedAccountsCard() {
 
     if (loading) {
         return (
-            <Card className="shadow-lg border-border/30 bg-white/80 dark:bg-card/80 backdrop-blur-sm mt-6">
+            <Card className="mt-6 border-0 rounded-3xl bg-white/75 dark:bg-zinc-900/50 backdrop-blur-2xl shadow-[0_8px_32px_-4px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.95)] dark:shadow-[0_8px_32px_-4px_rgba(0,0,0,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.12)]">
                 <CardContent className="py-10 flex items-center justify-center">
                     <Loader2 className="h-6 w-6 animate-spin text-primary" />
                 </CardContent>
@@ -159,7 +159,7 @@ export function LinkedAccountsCard() {
     }
 
     return (
-        <Card className="shadow-lg border-border/30 bg-white/80 dark:bg-card/80 backdrop-blur-sm mt-6">
+        <Card className="mt-6 border-0 rounded-3xl bg-white/75 dark:bg-zinc-900/50 backdrop-blur-2xl shadow-[0_8px_32px_-4px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.95)] dark:shadow-[0_8px_32px_-4px_rgba(0,0,0,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.12)]">
             <CardHeader>
                 <CardTitle className="text-lg font-bold flex items-center gap-2">
                     <span>{tLink.title}</span>
@@ -170,7 +170,7 @@ export function LinkedAccountsCard() {
             </CardHeader>
             <CardContent className="space-y-6">
                 {/* 洛谷绑定卡片 */}
-                <div className="p-4 rounded-xl border border-border/50 bg-background/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="p-4 rounded-2xl border-0 bg-zinc-100/60 dark:bg-white/[0.04] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)] flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-full bg-red-100 dark:bg-red-950/30 flex items-center justify-center font-bold text-red-600">
                             谷
@@ -218,7 +218,7 @@ export function LinkedAccountsCard() {
                                     href="https://www.luogu.com.cn/"
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center justify-center rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent hover:text-accent-foreground h-9"
+                                    className="inline-flex items-center justify-center rounded-full border-0 bg-zinc-200/45 hover:bg-zinc-200/70 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] backdrop-blur-md shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12)] px-4 text-xs font-medium text-zinc-700 dark:text-zinc-200 transition-all h-9"
                                 >
                                     <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
                                     {tLink.visitLuogu}
@@ -230,7 +230,7 @@ export function LinkedAccountsCard() {
 
                 {/* 如果未绑定，显示引导步骤 */}
                 {!luoguAccount && (
-                    <div className="p-4 rounded-xl bg-orange-50/50 dark:bg-orange-950/10 border border-orange-200/50 dark:border-orange-900/30 space-y-4">
+                    <div className="p-4 rounded-2xl border-0 bg-amber-500/[0.08] dark:bg-amber-500/[0.08] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.1)] space-y-4">
                         <h4 className="text-sm font-semibold text-orange-800 dark:text-orange-400 flex items-center gap-1.5">
                             <HelpCircle className="h-4 w-4" />
                             {tLink.guideTitle}
@@ -239,7 +239,7 @@ export function LinkedAccountsCard() {
                             <li className="leading-relaxed">
                                 {tLink.step1Text}
                                 <div className="mt-2 flex items-center gap-2 max-w-md">
-                                    <code className="px-2.5 py-1 rounded bg-background border border-border text-foreground font-mono text-[11px] block flex-1 overflow-x-auto">
+                                    <code className="px-3 py-1.5 rounded-full border-0 bg-white/80 dark:bg-zinc-900/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] text-foreground font-mono text-[11px] block flex-1 overflow-x-auto">
                                         {verifyCode}
                                     </code>
                                     <Button
@@ -275,7 +275,8 @@ export function LinkedAccountsCard() {
                             </li>
                         </ol>
 
-                        <div className="pt-2 border-t border-border/50 max-w-md space-y-3">
+                        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-amber-300/60 dark:via-amber-500/30 to-transparent" />
+                        <div className="pt-1 max-w-md space-y-3">
                             <div className="space-y-1.5">
                                 <div className="flex justify-between items-center">
                                     <Label htmlFor="luogu-uid" className="text-xs">{tLink.uidLabel}</Label>
@@ -318,7 +319,7 @@ export function LinkedAccountsCard() {
                             </div>
 
                             {showManual && (
-                                <div className="mt-3 p-3 rounded-lg border border-dashed border-orange-300 dark:border-orange-900 bg-orange-50/20 dark:bg-orange-950/5 space-y-2.5">
+                                <div className="mt-3 p-3.5 rounded-2xl border-0 bg-amber-500/[0.06] dark:bg-amber-950/20 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)] space-y-2.5">
                                     <div className="text-[11px] text-orange-800 dark:text-orange-400 font-semibold flex items-center justify-between">
                                         <span>{tLink.manualBoxTitle}</span>
                                         <button 
@@ -349,7 +350,7 @@ export function LinkedAccountsCard() {
                                         <li>{tLink.manualStep3}</li>
                                     </ol>
                                     <textarea
-                                        className="flex min-h-[90px] w-full rounded-md border border-input bg-background px-3 py-2 text-[10px] font-mono ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="flex min-h-[90px] w-full rounded-2xl border-0 bg-white/80 dark:bg-zinc-900/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] px-3.5 py-2.5 text-[10px] font-mono placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/30 disabled:cursor-not-allowed disabled:opacity-50"
                                         placeholder={tLink.manualPlaceholder}
                                         value={luoguHtml}
                                         onChange={(e) => setLuoguHtml(e.target.value)}

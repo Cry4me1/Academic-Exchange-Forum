@@ -87,9 +87,9 @@ export function SpectatorBetPanel({ duelId, challenger, opponent, userReputation
 
     if (hasBet) {
         return (
-            <Card className="bg-primary/5 border-primary/20">
+            <Card className="border-0 rounded-3xl bg-white/75 dark:bg-zinc-900/50 backdrop-blur-2xl shadow-[0_8px_32px_-4px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9),0_0_24px_-6px_rgba(245,158,11,0.22)] dark:shadow-[0_8px_32px_-4px_rgba(0,0,0,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.12)]">
                 <CardContent className="py-6 text-center">
-                    <Coins className="h-8 w-8 text-yellow-500 mx-auto mb-2" />
+                    <Coins className="h-8 w-8 text-amber-500 mx-auto mb-2" />
                     <h3 className="font-semibold text-lg">您已下注</h3>
                     <p className="text-sm text-muted-foreground">静待对决结果揭晓，获胜可赢取双倍奖励！</p>
                 </CardContent>
@@ -98,7 +98,7 @@ export function SpectatorBetPanel({ duelId, challenger, opponent, userReputation
     }
 
     return (
-        <Card className="border-border/50 shadow-sm">
+        <Card className="border-0 rounded-3xl bg-white/75 dark:bg-zinc-900/50 backdrop-blur-2xl shadow-[0_8px_32px_-4px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_8px_32px_-4px_rgba(0,0,0,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.12)]">
             <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2">
                     <Coins className="h-5 w-5 text-yellow-500" />
@@ -113,10 +113,10 @@ export function SpectatorBetPanel({ duelId, challenger, opponent, userReputation
                     <div className="grid grid-cols-2 gap-3">
                         {/* 挑战者 */}
                         <div 
-                            className={`p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                            className={`p-3 rounded-2xl border-0 cursor-pointer transition-all duration-200 active:scale-[0.98] ${
                                 targetId === challenger.id 
-                                ? "border-blue-500 bg-blue-500/10" 
-                                : "border-border/40 hover:border-blue-500/50"
+                                ? "bg-sky-500/12 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_4px_18px_-2px_rgba(14,165,233,0.28)]" 
+                                : "bg-zinc-100/60 hover:bg-zinc-200/60 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)]"
                             }`}
                             onClick={() => setTargetId(challenger.id)}
                         >
@@ -136,10 +136,10 @@ export function SpectatorBetPanel({ duelId, challenger, opponent, userReputation
 
                         {/* 对手 */}
                         <div 
-                            className={`p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                            className={`p-3 rounded-2xl border-0 cursor-pointer transition-all duration-200 active:scale-[0.98] ${
                                 targetId === opponent.id 
-                                ? "border-red-500 bg-red-500/10" 
-                                : "border-border/40 hover:border-red-500/50"
+                                ? "bg-rose-500/12 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_4px_18px_-2px_rgba(244,63,94,0.28)]" 
+                                : "bg-zinc-100/60 hover:bg-zinc-200/60 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)]"
                             }`}
                             onClick={() => setTargetId(opponent.id)}
                         >

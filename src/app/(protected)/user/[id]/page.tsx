@@ -16,6 +16,7 @@ import {
   bannerGradients,
 } from "@/components/profile/banner-selector";
 import { FallingEffectController } from "@/components/profile/falling-effect-controller";
+import { MistWindowBackdrop } from "@/components/motion/MistWindowBackdrop";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -945,6 +946,13 @@ export default function UserProfilePage() {
                 <div className="absolute inset-0 bg-black/20 backdrop-blur-[0.5px]" />
               </div>
             )}
+
+            {/* 学术雾窗氛围叠层（四边羽化 + 低饱和光影 + 微噪点） */}
+            <MistWindowBackdrop
+              variant="banner"
+              mode="overlay"
+              showDroplets={false}
+            />
 
             {/* 优雅网格纹理叠加 */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff15_1px,transparent_1px),linear-gradient(to_bottom,#ffffff15_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none opacity-40" />

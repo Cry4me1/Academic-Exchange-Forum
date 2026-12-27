@@ -11,7 +11,6 @@ import {
     ChevronRight,
     Maximize2,
     Minimize2,
-    Copy,
     Check,
     Edit3,
     Trash2,
@@ -22,6 +21,8 @@ import {
     Activity,
     Layers,
 } from "lucide-react";
+import { CopyMorphButton } from "@/components/ui/copy-morph-button";
+import { OdometerNumber } from "@/components/ui/odometer-number";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { cn } from "@/lib/utils";
@@ -72,8 +73,6 @@ export function AlgorithmStepperComponent({
     const [activeIndex, setActiveIndex] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
-    const [copiedFormula, setCopiedFormula] = useState(false);
-    const [copiedCode, setCopiedCode] = useState(false);
 
     // 作者端编辑模态框
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -157,24 +156,6 @@ export function AlgorithmStepperComponent({
         } else {
             setActiveIndex(steps.length - 1);
         }
-    };
-
-    // 复制 LaTeX
-    const handleCopyFormula = (latex?: string) => {
-        if (!latex) return;
-        navigator.clipboard.writeText(latex);
-        setCopiedFormula(true);
-        toast.success("LaTeX 数学公式已复制");
-        setTimeout(() => setCopiedFormula(false), 2000);
-    };
-
-    // 复制代码
-    const handleCopyCode = (code?: string) => {
-        if (!code) return;
-        navigator.clipboard.writeText(code);
-        setCopiedCode(true);
-        toast.success("算法代码已复制");
-        setTimeout(() => setCopiedCode(false), 2000);
     };
 
     // 渲染 KaTeX
@@ -441,20 +422,23 @@ export function AlgorithmStepperComponent({
                         {isPureMath && (
                             <div className="max-w-3xl mx-auto flex flex-col gap-5 py-2">
                                 {/* 阶段标题与徽标 */}
-                                <div className="flex items-center justify-between gap-2 border-b border-zinc-200/50 dark:border-zinc-800/60 pb-3">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
-                                            STAGE 0{activeIndex + 1}
-                                        </span>
-                                        <span className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                                            {activeStep.title}
-                                        </span>
+                                <div className="space-y-3">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-mono text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
+                                                STAGE 0{activeIndex + 1}
+                                            </span>
+                                            <span className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+                                                {activeStep.title}
+                                            </span>
+                                        </div>
+                                        {activeStep.badge && (
+                                            <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-700 dark:text-purple-300">
+                                                {activeStep.badge}
+                                            </span>
+                                        )}
                                     </div>
-                                    {activeStep.badge && (
-                                        <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-700 dark:text-purple-300">
-                                            {activeStep.badge}
-                                        </span>
-                                    )}
+                                    <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
                                 </div>
 
                                 {/* 宽幅居中公式剧场卡片 */}
@@ -462,14 +446,14 @@ export function AlgorithmStepperComponent({
                                     "relative group rounded-3xl border-0 bg-gradient-to-b from-purple-500/5 to-transparent dark:from-purple-500/10 bg-zinc-100/60 dark:bg-zinc-800/30 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.06)] flex flex-col items-center justify-center",
                                     isModal ? "p-10 min-h-[200px]" : "p-8 min-h-[160px]"
                                 )}>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCopyFormula(activeStep.formula)}
-                                        className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 p-1.5 rounded-full bg-white/80 dark:bg-zinc-800/80 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 shadow-sm transition-all cursor-pointer"
+                                    <CopyMorphButton
+                                        valueToCopy={activeStep.formula || ""}
+                                        surface="glass"
+                                        auraTone="emerald"
                                         title="复制 LaTeX 源码"
-                                    >
-                                        {copiedFormula ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
-                                    </button>
+                                        className="absolute top-4 right-4 opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity h-7 w-7"
+                                        onCopied={() => toast.success("LaTeX 数学公式已复制")}
+                                    />
 
                                     <div
                                         className={cn(
@@ -600,29 +584,22 @@ export function AlgorithmStepperComponent({
                                 <div className="lg:col-span-7 flex flex-col gap-4">
                                     {/* C++ 代码卡片 */}
                                     <div className="relative group rounded-2xl border-0 overflow-hidden bg-[#1e1e24] dark:bg-[#141418] text-[#e2e8f0] shadow-[0_8px_24px_-4px_rgba(0,0,0,0.18)]">
-                                        <div className="flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/5 text-[11px] text-zinc-400 font-mono">
+                                        <div className="flex items-center justify-between px-4 py-2 bg-white/5 shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)] text-[11px] text-zinc-400 font-mono">
                                             <div className="flex items-center gap-2">
                                                 <Code2 size={13} className="text-sky-400" />
                                                 <span>{activeStep.codeSnippet?.language?.toUpperCase() || "C++"}</span>
                                             </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCopyCode(activeStep.codeSnippet?.code)}
-                                                className="flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-white/10 text-zinc-300 transition-colors cursor-pointer"
-                                                title="复制代码"
-                                            >
-                                                {copiedCode ? (
-                                                    <>
-                                                        <Check size={11} className="text-emerald-400" />
-                                                        <span className="text-[10px] text-emerald-400 font-sans">已复制</span>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Copy size={11} />
-                                                        <span className="text-[10px] font-sans">复制代码</span>
-                                                    </>
-                                                )}
-                                            </button>
+                                            <CopyMorphButton
+                                                valueToCopy={activeStep.codeSnippet?.code || ""}
+                                                showLabel
+                                                idleLabel="复制代码"
+                                                copiedLabel="已复制"
+                                                surface="dark"
+                                                auraTone="emerald"
+                                                className="h-6 px-2 text-[10px]"
+                                                iconClassName="h-3 w-3"
+                                                onCopied={() => toast.success("算法代码已复制")}
+                                            />
                                         </div>
 
                                         <div className={cn(
@@ -707,13 +684,13 @@ export function AlgorithmStepperComponent({
                         prevStep();
                         setIsPlaying(false);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border-0 bg-white hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 shadow-[0_2px_8px_rgba(0,0,0,0.06),inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0.5px_rgba(255,255,255,0.1)] transition-all cursor-pointer outline-none focus:outline-none ring-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border-0 bg-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-100 dark:bg-zinc-800 dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 shadow-[0_2px_8px_rgba(0,0,0,0.06),inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0.5px_rgba(255,255,255,0.1)] transition-[transform,background-color] duration-150 ease-[var(--ease-out-snappy)] active:scale-[0.97] cursor-pointer outline-none focus:outline-none ring-0"
                 >
                     <ChevronLeft size={14} />
                     <span>上一阶段</span>
                 </button>
 
-                {/* 中央播放/暂停与进度指示 */}
+                {/* 中央播放/暂停与滚轮数字进度指示 */}
                 <div className="flex items-center gap-3">
                     <button
                         type="button"
@@ -722,12 +699,12 @@ export function AlgorithmStepperComponent({
                             setIsPlaying(!isPlaying);
                         }}
                         className={cn(
-                            "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border-0 outline-none focus:outline-none ring-0",
+                            "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium transition-[transform,background-color,box-shadow] duration-150 ease-[var(--ease-out-snappy)] active:scale-[0.97] cursor-pointer border-0 outline-none focus:outline-none ring-0",
                             isPlaying
-                                ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25"
+                                ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-amber-500/25"
                                 : isPureMath
-                                ? "bg-purple-600 text-white hover:bg-purple-700 shadow-[0_4px_12px_rgba(168,85,247,0.3)]"
-                                : "bg-sky-500 text-white hover:bg-sky-600 shadow-[0_4px_12px_rgba(14,165,233,0.3)]"
+                                ? "bg-purple-600 text-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-purple-700 shadow-[0_4px_12px_rgba(168,85,247,0.3)]"
+                                : "bg-sky-500 text-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-sky-600 shadow-[0_4px_12px_rgba(14,165,233,0.3)]"
                         )}
                     >
                         {isPlaying ? (
@@ -743,8 +720,12 @@ export function AlgorithmStepperComponent({
                         )}
                     </button>
 
-                    <span className="text-xs font-mono font-medium text-zinc-500 dark:text-zinc-400 select-none">
-                        0{activeIndex + 1} / 0{steps.length} 步 · {Math.round(((activeIndex + 1) / steps.length) * 100)}%
+                    <span className="inline-flex items-center gap-1 text-xs font-mono font-medium text-zinc-500 dark:text-zinc-400 select-none">
+                        <OdometerNumber value={activeIndex + 1} minDigits={2} />
+                        <span>/</span>
+                        <OdometerNumber value={steps.length} minDigits={2} />
+                        <span>步 ·</span>
+                        <OdometerNumber value={Math.round(((activeIndex + 1) / steps.length) * 100)} suffix="%" />
                     </span>
 
                     {/* 全屏模式下的键盘快捷提示微胶囊 */}
@@ -762,30 +743,61 @@ export function AlgorithmStepperComponent({
                         nextStep();
                         setIsPlaying(false);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border-0 bg-white hover:bg-zinc-100 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 shadow-[0_2px_8px_rgba(0,0,0,0.06),inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0.5px_rgba(255,255,255,0.1)] transition-all cursor-pointer outline-none focus:outline-none ring-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border-0 bg-white [@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-100 dark:bg-zinc-800 dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 shadow-[0_2px_8px_rgba(0,0,0,0.06),inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.3),inset_0_1px_0.5px_rgba(255,255,255,0.1)] transition-[transform,background-color] duration-150 ease-[var(--ease-out-snappy)] active:scale-[0.97] cursor-pointer outline-none focus:outline-none ring-0"
                 >
                     <span>下一阶段</span>
                     <ChevronRight size={14} />
                 </button>
             </div>
 
-            {/* 底部充能微进度指示条 */}
-            <div className={cn(
-                "shrink-0 w-full bg-zinc-200/50 dark:bg-zinc-800/50 overflow-hidden",
-                isModal ? "h-1.5" : "h-1"
-            )}>
-                <motion.div
-                    className={cn(
-                        "h-full",
-                        isPureMath
-                            ? "bg-gradient-to-r from-purple-400 to-indigo-400"
-                            : "bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400"
-                    )}
-                    animate={{
-                        width: `${((activeIndex + 1) / steps.length) * 100}%`,
-                    }}
-                    transition={{ duration: 0.35, ease: "easeOut" }}
-                />
+            {/* 底部可点击步骤轨（UI Moments Step Track — 纯 GPU scaleX + 节点弹性点亮） */}
+            <div className="relative shrink-0 px-6 pb-3 pt-1 bg-zinc-50/80 dark:bg-zinc-950/60">
+                <div className="relative flex items-center justify-between h-4">
+                    <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1 rounded-full bg-zinc-200/75 dark:bg-zinc-800/75 overflow-hidden">
+                        <div
+                            className={cn(
+                                "h-full w-full origin-left rounded-full transition-transform duration-300 ease-[var(--ease-out-snappy)] will-change-transform motion-reduce:transition-none",
+                                isPureMath
+                                    ? "bg-gradient-to-r from-purple-400 to-indigo-400"
+                                    : "bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400"
+                            )}
+                            style={{
+                                transform: `scaleX(${steps.length > 1 ? activeIndex / (steps.length - 1) : 1})`,
+                            }}
+                        />
+                    </div>
+                    {steps.map((step, idx) => {
+                        const isDone = idx < activeIndex;
+                        const isCurrent = idx === activeIndex;
+                        return (
+                            <button
+                                key={idx}
+                                type="button"
+                                aria-label={`跳转至第 ${idx + 1} 步：${step.title || ""}`}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setActiveIndex(idx);
+                                    setIsPlaying(false);
+                                }}
+                                className={cn(
+                                    "relative z-10 rounded-full border-0 cursor-pointer transition-[transform,background-color,box-shadow] duration-200 ease-[var(--ease-apple-spring)] motion-reduce:transition-none",
+                                    isCurrent
+                                        ? cn(
+                                              "h-3 w-3 scale-115",
+                                              isPureMath
+                                                  ? "bg-purple-500 shadow-[0_0_10px_rgba(168,85,247,0.55)]"
+                                                  : "bg-sky-500 shadow-[0_0_10px_rgba(14,165,233,0.55)]"
+                                          )
+                                        : isDone
+                                        ? isPureMath
+                                            ? "h-2 w-2 bg-purple-400/80 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-125"
+                                            : "h-2 w-2 bg-sky-400/85 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-125"
+                                        : "h-2 w-2 bg-zinc-300 dark:bg-zinc-600 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-125"
+                                )}
+                            />
+                        );
+                    })}
+                </div>
             </div>
         </>
     );
@@ -856,7 +868,7 @@ export function AlgorithmStepperComponent({
                                     type="text"
                                     value={editForm.title}
                                     onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
-                                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-background"
+                                    className="w-full px-3 py-1.5 text-xs rounded-2xl border-0 bg-white/80 dark:bg-zinc-900/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-sky-500/25"
                                 />
                             </div>
                             <div>
@@ -865,7 +877,7 @@ export function AlgorithmStepperComponent({
                                     type="text"
                                     value={editForm.subtitle || ""}
                                     onChange={(e) => setEditForm({ ...editForm, subtitle: e.target.value })}
-                                    className="w-full px-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-background"
+                                    className="w-full px-3 py-1.5 text-xs rounded-2xl border-0 bg-white/80 dark:bg-zinc-900/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-sky-500/25"
                                 />
                             </div>
                         </div>
@@ -911,7 +923,7 @@ export function AlgorithmStepperComponent({
 
                         {/* 单步编辑 */}
                         {editForm.steps[editingStepIndex] && (
-                            <div className="space-y-3 p-3.5 rounded-2xl bg-muted/40 border border-zinc-200/50 dark:border-zinc-800/50">
+                            <div className="space-y-3 p-3.5 rounded-2xl border-0 bg-zinc-100/60 dark:bg-white/[0.04] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)]">
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
                                         <label className="block text-[11px] font-medium text-muted-foreground mb-1">步骤名称</label>
@@ -923,7 +935,7 @@ export function AlgorithmStepperComponent({
                                                 updated[editingStepIndex].title = e.target.value;
                                                 setEditForm({ ...editForm, steps: updated });
                                             }}
-                                            className="w-full px-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-background"
+                                            className="w-full px-3 py-1.5 text-xs rounded-2xl border-0 bg-white/80 dark:bg-zinc-900/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-sky-500/25"
                                         />
                                     </div>
                                     <div>
@@ -936,7 +948,7 @@ export function AlgorithmStepperComponent({
                                                 updated[editingStepIndex].badge = e.target.value;
                                                 setEditForm({ ...editForm, steps: updated });
                                             }}
-                                            className="w-full px-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-background"
+                                            className="w-full px-3 py-1.5 text-xs rounded-2xl border-0 bg-white/80 dark:bg-zinc-900/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-sky-500/25"
                                         />
                                     </div>
                                 </div>
@@ -954,7 +966,7 @@ export function AlgorithmStepperComponent({
                                             setEditForm({ ...editForm, steps: updated });
                                         }}
                                         placeholder="例如：e^{ix} = \cos x + i \sin x"
-                                        className="w-full px-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-background font-mono"
+                                        className="w-full px-3 py-1.5 text-xs rounded-2xl border-0 bg-white/80 dark:bg-zinc-900/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-sky-500/25 font-mono"
                                     />
                                 </div>
 
@@ -975,7 +987,7 @@ export function AlgorithmStepperComponent({
                                             setEditForm({ ...editForm, steps: updated });
                                         }}
                                         placeholder="// 例如：std::swap(arr[i], arr[j]);"
-                                        className="w-full px-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-background font-mono"
+                                        className="w-full px-3 py-1.5 text-xs rounded-2xl border-0 bg-white/80 dark:bg-zinc-900/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-sky-500/25 font-mono"
                                     />
                                 </div>
 
@@ -989,7 +1001,7 @@ export function AlgorithmStepperComponent({
                                             updated[editingStepIndex].explanation = e.target.value;
                                             setEditForm({ ...editForm, steps: updated });
                                         }}
-                                        className="w-full px-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-background"
+                                        className="w-full px-3 py-1.5 text-xs rounded-2xl border-0 bg-white/80 dark:bg-zinc-900/70 shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.3)] focus:outline-none focus:ring-2 focus:ring-sky-500/25"
                                     />
                                 </div>
 

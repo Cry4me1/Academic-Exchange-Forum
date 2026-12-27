@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, Flame, TrendingUp, Clock, Heart, MessageCircle, Eye } from "lucide-react";
+import { ArrowLeft, Flame, TrendingUp, Clock, Heart, MessageCircle, Eye, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
+import { trackPointer120fps } from "@/lib/motion-tokens";
 
 export interface TrendingPost {
     id: string;
@@ -104,7 +105,7 @@ export default function TrendingClient({ initialPosts }: TrendingClientProps) {
                 <div className="absolute -top-32 right-1/4 w-96 h-96 bg-orange-500/5 dark:bg-orange-500/10 rounded-full blur-3xl" />
             </div>
 
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* 头部 */}
                 <div className="flex items-center gap-4 mb-8">
                     <Link href="/dashboard">
@@ -154,95 +155,250 @@ export default function TrendingClient({ initialPosts }: TrendingClientProps) {
                     </TabsList>
                 </Tabs>
 
-                {/* 帖子列表 — 数据已由服务端预获取，无加载状态 */}
+                {/* 帖子列表 — Anti-Slop 非对称 Top 3 领奖台 Bento + 轻信息流 */}
                 {posts.length > 0 ? (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="space-y-4"
+                        className="space-y-6"
                     >
-                        {posts.map((post, index) => (
-                            <motion.div
-                                key={post.id}
-                                initial={{ opacity: 0, y: 16 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.03, duration: 0.3 }}
-                            >
-                                <div className="group relative rounded-2xl border-0 bg-white/75 dark:bg-zinc-900/60 backdrop-blur-xl p-5 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_8px_32px_-4px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_8px_32px_-4px_rgba(0,0,0,0.3)] hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9),0_12px_40px_-6px_rgba(0,0,0,0.08)] dark:hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.16),0_12px_40px_-6px_rgba(0,0,0,0.4)] transition-all duration-200 hover:-translate-y-0.5">
-                                    <div className="flex items-start gap-4">
-                                        {/* 排名 */}
-                                        <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold font-mono border-0 select-none ${
-                                            index === 0
-                                                ? "bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white shadow-[0_2px_10px_rgba(249,115,22,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.5)]"
-                                                : index === 1
-                                                ? "bg-gradient-to-br from-slate-300 via-zinc-400 to-zinc-500 text-white shadow-[0_2px_10px_rgba(161,161,170,0.35),inset_0_1px_0.5px_rgba(255,255,255,0.6)]"
-                                                : index === 2
-                                                ? "bg-gradient-to-br from-amber-600 via-amber-700 to-orange-800 text-white shadow-[0_2px_10px_rgba(180,83,9,0.3),inset_0_1px_0.5px_rgba(255,255,255,0.4)]"
-                                                : "bg-zinc-100/90 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.1)]"
-                                        }`}>
-                                            {index + 1}
-                                        </div>
+                        {posts.length >= 3 && (
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                                {/* #1 榜首焦点大卡 */}
+                                {(() => {
+                                    const heroPost = posts[0];
+                                    return (
+                                        <motion.div
+                                            key={heroPost.id}
+                                            initial={{ opacity: 0, y: 16 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ duration: 0.36 }}
+                                            className="lg:col-span-7"
+                                        >
+                                            <div
+                                                onMouseMove={trackPointer120fps}
+                                                className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-0 bg-white/80 dark:bg-zinc-900/60 backdrop-blur-2xl p-6 sm:p-7 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_12px_40px_-8px_rgba(0,0,0,0.08),0_0_32px_-12px_rgba(245,158,11,0.22)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.14),0_12px_40px_-8px_rgba(0,0,0,0.5),0_0_32px_-12px_rgba(245,158,11,0.18)] transition-all duration-300 hover:-translate-y-0.5"
+                                            >
+                                                <div
+                                                    aria-hidden
+                                                    className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 dark:group-hover:opacity-30 transition-opacity duration-300"
+                                                    style={{
+                                                        background: "radial-gradient(320px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), rgba(255,255,255,0.65), transparent 55%)",
+                                                    }}
+                                                />
+                                                <div className="relative z-10 space-y-3">
+                                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/12 text-amber-700 dark:text-amber-300 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)]">
+                                                            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                                                            <span>TOP 01 · 榜首焦点</span>
+                                                        </span>
+                                                        {heroPost.tags && heroPost.tags.length > 0 && (
+                                                            <div className="flex flex-wrap gap-1.5">
+                                                                {heroPost.tags.slice(0, 2).map((tag) => (
+                                                                    <Badge
+                                                                        key={tag}
+                                                                        variant="outline"
+                                                                        className={`text-xs rounded-full px-2.5 py-0.5 font-medium ${tagColors[tag] || tagColors.default}`}
+                                                                    >
+                                                                        {tag}
+                                                                    </Badge>
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
 
-                                        <div className="flex-1 min-w-0">
-                                            {/* 标签 */}
-                                            {post.tags && post.tags.length > 0 && (
-                                                <div className="flex flex-wrap gap-1.5 mb-2">
-                                                    {post.tags.slice(0, 2).map((tag) => (
-                                                        <Badge
-                                                            key={tag}
-                                                            variant="outline"
-                                                            className={`text-xs rounded-full px-2.5 py-0.5 font-medium ${tagColors[tag] || tagColors.default}`}
-                                                        >
-                                                            {tag}
-                                                        </Badge>
-                                                    ))}
+                                                    <Link href={`/posts/${heroPost.id}`} className="block pt-1">
+                                                        <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 hover:text-amber-700 dark:hover:text-amber-300 transition-colors leading-snug line-clamp-2">
+                                                            <MathText text={heroPost.title} inlineOnly />
+                                                        </h3>
+                                                    </Link>
+
+                                                    <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-4">
+                                                        <MathText text={extractTextFromContent(heroPost.content).slice(0, 220)} inlineOnly />
+                                                    </p>
                                                 </div>
-                                            )}
 
-                                            <Link href={`/posts/${post.id}`}>
-                                                <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors line-clamp-1 text-sm sm:text-base leading-snug">
-                                                    <MathText text={post.title} inlineOnly />
-                                                </h3>
-                                            </Link>
-                                            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
-                                                <MathText text={extractTextFromContent(post.content).substring(0, 150) + "..."} inlineOnly />
-                                            </p>
+                                                <div className="relative z-10 mt-5">
+                                                    <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent mb-3.5" />
+                                                    <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                                                        <Link
+                                                            href={`/user/${heroPost.author?.id}`}
+                                                            className="flex items-center gap-2 text-zinc-800 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white transition-colors"
+                                                        >
+                                                            <Avatar className="h-6 w-6 border-0 rounded-full shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85)]">
+                                                                <AvatarImage src={heroPost.author?.avatar_url} />
+                                                                <AvatarFallback className="text-[10px] bg-zinc-100 dark:bg-zinc-800">
+                                                                    {heroPost.author?.username?.charAt(0).toUpperCase()}
+                                                                </AvatarFallback>
+                                                            </Avatar>
+                                                            <span className="font-medium">{heroPost.author?.username}</span>
+                                                        </Link>
+                                                        <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5 text-zinc-400" /> {heroPost.view_count || 0}</span>
+                                                        <span className="flex items-center gap-1"><Heart className="h-3.5 w-3.5 text-amber-500/80" /> {heroPost.like_count || 0}</span>
+                                                        <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5 text-zinc-400" /> {heroPost.comment_count || 0}</span>
+                                                        <span className="ml-auto flex items-center gap-1 text-zinc-400">
+                                                            <Clock className="h-3 w-3" />
+                                                            {heroPost.created_at ? new Date(heroPost.created_at).toLocaleDateString("zh-CN") : "未知时间"}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </motion.div>
+                                    );
+                                })()}
 
-                                            {/* 渐变消融微光缝 */}
-                                            <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent mt-3.5 mb-2.5" />
-
-                                            <div className="flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400">
-                                                <Link
-                                                    href={`/user/${post.author?.id}`}
-                                                    className="flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                                {/* #2 与 #3 纵向双叠精巧卡 */}
+                                <div className="lg:col-span-5 flex flex-col gap-4">
+                                    {posts.slice(1, 3).map((post, offset) => {
+                                        const rank = offset + 2;
+                                        return (
+                                            <motion.div
+                                                key={post.id}
+                                                initial={{ opacity: 0, y: 16 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ delay: 0.06 * rank, duration: 0.34 }}
+                                                className="flex-1"
+                                            >
+                                                <div
+                                                    onMouseMove={trackPointer120fps}
+                                                    className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border-0 bg-white/75 dark:bg-zinc-900/55 backdrop-blur-xl p-5 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.88),0_8px_32px_-4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_8px_32px_-4px_rgba(0,0,0,0.35)] transition-all duration-250 hover:-translate-y-0.5"
                                                 >
-                                                    <Avatar className="h-5 w-5 border-0 rounded-full shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12)]">
-                                                        <AvatarImage src={post.author?.avatar_url} />
-                                                        <AvatarFallback className="text-[10px] bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                                                            {post.author?.username?.charAt(0).toUpperCase()}
-                                                        </AvatarFallback>
-                                                    </Avatar>
-                                                    <span className="font-medium">{post.author?.username}</span>
-                                                </Link>
-                                                <span className="flex items-center gap-1">
-                                                    <Eye className="h-3 w-3 text-zinc-400" /> {post.view_count || 0}
-                                                </span>
-                                                <span className="flex items-center gap-1">
-                                                    <Heart className="h-3 w-3 text-zinc-400" /> {post.like_count || 0}
-                                                </span>
-                                                <span className="flex items-center gap-1">
-                                                    <MessageCircle className="h-3 w-3 text-zinc-400" /> {post.comment_count || 0}
-                                                </span>
-                                                <span className="ml-auto flex items-center gap-1 text-zinc-400">
-                                                    <Clock className="h-3 w-3" />
-                                                    {post.created_at ? new Date(post.created_at).toLocaleDateString("zh-CN") : "未知时间"}
-                                                </span>
+                                                    <div
+                                                        aria-hidden
+                                                        className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 dark:group-hover:opacity-25 transition-opacity duration-300"
+                                                        style={{
+                                                            background: "radial-gradient(240px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), rgba(255,255,255,0.6), transparent 60%)",
+                                                        }}
+                                                    />
+                                                    <div className="relative z-10 flex items-start gap-3">
+                                                        <div className={`flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium font-mono border-0 select-none ${
+                                                            rank === 2
+                                                                ? "bg-gradient-to-br from-slate-300 via-zinc-400 to-zinc-500 text-white shadow-[0_2px_10px_rgba(161,161,170,0.35)]"
+                                                                : "bg-gradient-to-br from-amber-600 via-amber-700 to-orange-800 text-white shadow-[0_2px_10px_rgba(180,83,9,0.3)]"
+                                                        }`}>
+                                                            {rank}
+                                                        </div>
+                                                        <div className="min-w-0 flex-1 space-y-1.5">
+                                                            <Link href={`/posts/${post.id}`}>
+                                                                <h3 className="text-sm sm:text-base font-medium text-zinc-900 dark:text-zinc-100 hover:text-amber-700 dark:hover:text-amber-300 transition-colors line-clamp-2 leading-snug">
+                                                                    <MathText text={post.title} inlineOnly />
+                                                                </h3>
+                                                            </Link>
+                                                            <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+                                                                <MathText text={extractTextFromContent(post.content).slice(0, 120)} inlineOnly />
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="relative z-10 mt-3.5">
+                                                        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent mb-2.5" />
+                                                        <div className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                                                            <Link href={`/user/${post.author?.id}`} className="truncate font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white">
+                                                                {post.author?.username}
+                                                            </Link>
+                                                            <span className="flex items-center gap-1 ml-auto"><Eye className="h-3 w-3 text-zinc-400" /> {post.view_count || 0}</span>
+                                                            <span className="flex items-center gap-1"><Heart className="h-3 w-3 text-zinc-400" /> {post.like_count || 0}</span>
+                                                            <span className="flex items-center gap-1"><MessageCircle className="h-3 w-3 text-zinc-400" /> {post.comment_count || 0}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </motion.div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {posts.length >= 3 && (
+                            <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
+                        )}
+
+                        <div className="space-y-3.5">
+                            {(posts.length >= 3 ? posts.slice(3) : posts).map((post, sliceIdx) => {
+                                const index = posts.length >= 3 ? sliceIdx + 3 : sliceIdx;
+                                return (
+                                    <motion.div
+                                        key={post.id}
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: Math.min(sliceIdx, 8) * 0.03, duration: 0.28 }}
+                                    >
+                                        <div
+                                            onMouseMove={trackPointer120fps}
+                                            className="group relative overflow-hidden rounded-2xl border-0 bg-white/75 dark:bg-zinc-900/55 backdrop-blur-xl p-5 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_8px_32px_-4px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_8px_32px_-4px_rgba(0,0,0,0.3)] hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9),0_12px_40px_-6px_rgba(0,0,0,0.08)] dark:hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.16),0_12px_40px_-6px_rgba(0,0,0,0.4)] transition-all duration-200 hover:-translate-y-0.5"
+                                        >
+                                            <div
+                                                aria-hidden
+                                                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 dark:group-hover:opacity-20 transition-opacity duration-300"
+                                                style={{
+                                                    background: "radial-gradient(240px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,0.55), transparent 65%)",
+                                                }}
+                                            />
+                                            <div className="relative z-10 flex items-start gap-4">
+                                                {/* 排名 */}
+                                                <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium font-mono border-0 select-none bg-zinc-100/90 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.1)]">
+                                                    {index + 1}
+                                                </div>
+
+                                                <div className="flex-1 min-w-0">
+                                                    {post.tags && post.tags.length > 0 && (
+                                                        <div className="flex flex-wrap gap-1.5 mb-2">
+                                                            {post.tags.slice(0, 2).map((tag) => (
+                                                                <Badge
+                                                                    key={tag}
+                                                                    variant="outline"
+                                                                    className={`text-xs rounded-full px-2.5 py-0.5 font-medium ${tagColors[tag] || tagColors.default}`}
+                                                                >
+                                                                    {tag}
+                                                                </Badge>
+                                                            ))}
+                                                        </div>
+                                                    )}
+
+                                                    <Link href={`/posts/${post.id}`}>
+                                                        <h3 className="font-medium text-zinc-900 dark:text-zinc-100 hover:text-amber-700 dark:hover:text-amber-300 transition-colors line-clamp-1 text-sm sm:text-base leading-snug">
+                                                            <MathText text={post.title} inlineOnly />
+                                                        </h3>
+                                                    </Link>
+                                                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+                                                        <MathText text={extractTextFromContent(post.content).substring(0, 150)} inlineOnly />
+                                                    </p>
+
+                                                    <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent mt-3.5 mb-2.5" />
+
+                                                    <div className="flex items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                                                        <Link
+                                                            href={`/user/${post.author?.id}`}
+                                                            className="flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                                                        >
+                                                            <Avatar className="h-5 w-5 border-0 rounded-full shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12)]">
+                                                                <AvatarImage src={post.author?.avatar_url} />
+                                                                <AvatarFallback className="text-[10px] bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                                                                    {post.author?.username?.charAt(0).toUpperCase()}
+                                                                </AvatarFallback>
+                                                            </Avatar>
+                                                            <span className="font-medium">{post.author?.username}</span>
+                                                        </Link>
+                                                        <span className="flex items-center gap-1">
+                                                            <Eye className="h-3 w-3 text-zinc-400" /> {post.view_count || 0}
+                                                        </span>
+                                                        <span className="flex items-center gap-1">
+                                                            <Heart className="h-3 w-3 text-zinc-400" /> {post.like_count || 0}
+                                                        </span>
+                                                        <span className="flex items-center gap-1">
+                                                            <MessageCircle className="h-3 w-3 text-zinc-400" /> {post.comment_count || 0}
+                                                        </span>
+                                                        <span className="ml-auto flex items-center gap-1 text-zinc-400">
+                                                            <Clock className="h-3 w-3" />
+                                                            {post.created_at ? new Date(post.created_at).toLocaleDateString("zh-CN") : "未知时间"}
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        ))}
+                                    </motion.div>
+                                );
+                            })}
+                        </div>
                     </motion.div>
                 ) : (
                     <div className="text-center py-16 border-0 rounded-3xl bg-white/50 dark:bg-zinc-900/40 backdrop-blur-xl p-12 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),0_8px_32px_-4px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08),0_8px_32px_-4px_rgba(0,0,0,0.2)]">

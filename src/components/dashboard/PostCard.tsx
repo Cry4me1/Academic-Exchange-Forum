@@ -4,6 +4,8 @@ import { createShareRecord, toggleBookmarkPost, toggleLikePost } from "@/app/pos
 import { VipBadge } from "@/components/payments/VipBadge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { CopyMorphButton } from "@/components/ui/copy-morph-button";
+import { LikeBurstButton } from "@/components/ui/like-burst-button";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -13,13 +15,10 @@ import {
 import { cn } from "@/lib/utils";
 import { MathText } from "@/components/ui/math-text";
 import { cleanSummaryText } from "@/lib/extract-text";
-import { motion } from "framer-motion";
 import {
-    Bookmark,
     BookOpen,
     CheckCircle2,
     ChevronRight,
-    Heart,
     HelpCircle,
     Lock,
     MessageCircle,
@@ -103,8 +102,6 @@ export function PostCard({
     const [likeCount, setLikeCount] = useState(likes);
     const [isBookmarked, setIsBookmarked] = useState(initialIsBookmarked);
     const [isPending, startTransition] = useTransition();
-    const [justLiked, setJustLiked] = useState(false);
-    const [justBookmarked, setJustBookmarked] = useState(false);
 
     // 格式化相对时间
     const formatRelativeTime = (date: Date): string => {
@@ -177,11 +174,6 @@ export function PostCard({
         setIsLiked(newLiked);
         setLikeCount(newLiked ? likeCount + 1 : likeCount - 1);
 
-        if (newLiked) {
-            setJustLiked(true);
-            setTimeout(() => setJustLiked(false), 600);
-        }
-
         startTransition(async () => {
             const result = await toggleLikePost(id);
             if (result.error) {
@@ -198,11 +190,6 @@ export function PostCard({
 
         const newBookmarked = !isBookmarked;
         setIsBookmarked(newBookmarked);
-
-        if (newBookmarked) {
-            setJustBookmarked(true);
-            setTimeout(() => setJustBookmarked(false), 700);
-        }
 
         startTransition(async () => {
             const result = await toggleBookmarkPost(id);
@@ -347,28 +334,31 @@ export function PostCard({
                 <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
                 <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-2.5 bg-white/40 dark:bg-zinc-900/40 backdrop-blur-md min-w-0 flex-nowrap">
                     {/* 左侧：互动按钮（锁定 shrink-0 绝不被压缩、绝不折行） */}
-                    <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-                        <ActionButton
-                            icon={<Heart className={cn("h-3.5 w-3.5", isLiked && "fill-current")} strokeWidth={1.75} />}
-                            count={likeCount}
+                    <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                        <LikeBurstButton
+                            variant="like"
                             active={isLiked}
-                            activeColor="text-rose-500 dark:text-rose-400"
+                            count={likeCount}
                             onClick={handleLike}
                             disabled={isPending}
-                            animate={justLiked}
-                            particleType="heart"
+                            size="sm"
                         />
                         <Link href={`/posts/${id}#comments`} prefetch={false} className="shrink-0">
-                            <ActionButton
-                                icon={<MessageCircle className="h-3.5 w-3.5" strokeWidth={1.75} />}
-                                count={comments}
-                                hoverColor="hover:text-zinc-900 dark:hover:text-zinc-100"
-                            />
+                            <span className="inline-flex items-center gap-1.5 h-7 px-2 rounded-full text-xs font-medium text-zinc-500 dark:text-zinc-400 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-200/50 dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.08] [@media(hover:hover)_and_(pointer:fine)]:hover:text-zinc-900 dark:[@media(hover:hover)_and_(pointer:fine)]:hover:text-zinc-100 transition-[transform,background-color,color] duration-150 ease-[var(--ease-out-snappy)] active:scale-[0.94] select-none">
+                                <MessageCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
+                                {comments > 0 && <span className="tabular-nums font-mono text-[11px]">{comments}</span>}
+                            </span>
                         </Link>
-                        <ActionButton
-                            icon={<Share2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
-                            onClick={handleShare}
-                            hoverColor="hover:text-zinc-900 dark:hover:text-zinc-100"
+                        <CopyMorphButton
+                            surface="ghost"
+                            auraTone="emerald"
+                            idleIcon={<Share2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                            title="复制文章链接"
+                            getValueToCopy={() => `${window.location.origin}/posts/${id}`}
+                            onCopied={() => {
+                                toast.success(tPost.linkCopied);
+                                createShareRecord(id, "copy_link");
+                            }}
                         />
                     </div>
 
@@ -412,15 +402,13 @@ export function PostCard({
                         )}
 
                         <div className="shrink-0">
-                            <ActionButton
-                                icon={<Bookmark className={cn("h-3.5 w-3.5", isBookmarked && "fill-current")} strokeWidth={1.75} />}
+                            <LikeBurstButton
+                                variant="bookmark"
                                 active={isBookmarked}
-                                activeColor="text-amber-500 dark:text-amber-400"
                                 onClick={handleBookmark}
                                 disabled={isPending}
-                                hoverColor="hover:text-zinc-900 dark:hover:text-zinc-100"
-                                animate={justBookmarked}
-                                particleType="star"
+                                size="sm"
+                                className="w-7 px-0"
                             />
                         </div>
                     </div>
@@ -435,7 +423,7 @@ export function PostCard({
     // ============================================================
     function CoverCard() {
         return (
-            <div className="group rounded-2xl border-0 bg-white/75 dark:bg-zinc-900/60 backdrop-blur-xl overflow-hidden shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_8px_32px_-4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.15),0_8px_32px_-4px_rgba(0,0,0,0.4)] hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,1),0_12px_36px_-4px_rgba(0,0,0,0.09)] dark:hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.22),0_12px_36px_-4px_rgba(0,0,0,0.55)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+            <div className="group rounded-2xl border-0 bg-white/75 dark:bg-zinc-900/60 backdrop-blur-xl overflow-hidden shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_8px_32px_-4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.15),0_8px_32px_-4px_rgba(0,0,0,0.4)] [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,1),0_12px_36px_-4px_rgba(0,0,0,0.09)] dark:[@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.22),0_12px_36px_-4px_rgba(0,0,0,0.55)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 ease-[var(--ease-out-snappy)] flex flex-col justify-between">
                 <div className="p-5">
                     {/* 第一层：作者信息 */}
                     <PostHeader />
@@ -457,7 +445,7 @@ export function PostCard({
 
                             {/* 专栏导读篇专属封面浮光微胶囊标记 */}
                             {leadCollection && (
-                                <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-black/60 hover:bg-black/75 text-white backdrop-blur-xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.5),0_4px_16px_rgba(0,0,0,0.4)] transition-all select-none">
+                                <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-black/60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-black/75 text-white backdrop-blur-xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.5),0_4px_16px_rgba(0,0,0,0.4)] transition-colors duration-150 select-none">
                                     <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse shadow-[0_0_8px_rgba(56,189,248,0.9)]" />
                                     <BookOpen className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                                     <span className="font-semibold text-sky-300">专栏导读</span>
@@ -495,7 +483,7 @@ export function PostCard({
     // ============================================================
     function TextOnlyCard() {
         return (
-            <div className="group rounded-2xl border-0 bg-white/75 dark:bg-zinc-900/60 backdrop-blur-xl overflow-hidden shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_8px_32px_-4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.15),0_8px_32px_-4px_rgba(0,0,0,0.4)] hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,1),0_12px_36px_-4px_rgba(0,0,0,0.09)] dark:hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.22),0_12px_36px_-4px_rgba(0,0,0,0.55)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
+            <div className="group rounded-2xl border-0 bg-white/75 dark:bg-zinc-900/60 backdrop-blur-xl overflow-hidden shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_8px_32px_-4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.15),0_8px_32px_-4px_rgba(0,0,0,0.4)] [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,1),0_12px_36px_-4px_rgba(0,0,0,0.09)] dark:[@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.22),0_12px_36px_-4px_rgba(0,0,0,0.55)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200 ease-[var(--ease-out-snappy)] flex flex-col justify-between">
                 <div className="p-5">
                     {/* 第一层：作者信息 */}
                     <PostHeader />
@@ -518,102 +506,4 @@ export function PostCard({
     }
 }
 
-// ============================================================
-// 互动按钮子组件
-// ============================================================
-interface ActionButtonProps {
-    icon: React.ReactNode;
-    count?: number;
-    active?: boolean;
-    activeColor?: string;
-    hoverColor?: string;
-    onClick?: (e: React.MouseEvent) => void;
-    disabled?: boolean;
-    animate?: boolean;
-    particleType?: "heart" | "star";
-}
 
-// 生成粒子配置
-function generateParticles(type: "heart" | "star") {
-    const count = type === "heart" ? 6 : 5;
-    const colors =
-        type === "heart"
-            ? ["#ef4444", "#f87171", "#fca5a5", "#fb923c", "#f472b6", "#e879f9"]
-            : ["#f59e0b", "#fbbf24", "#fcd34d", "#fb923c", "#f97316"];
-
-    return Array.from({ length: count }, (_, i) => {
-        const angle = (360 / count) * i + (Math.random() * 30 - 15);
-        const distance = 16 + Math.random() * 12;
-        const rad = (angle * Math.PI) / 180;
-        return {
-            tx: Math.cos(rad) * distance,
-            ty: Math.sin(rad) * distance,
-            color: colors[i % colors.length],
-            size: type === "heart" ? 4 + Math.random() * 2 : 5 + Math.random() * 3,
-            delay: i * 0.03,
-        };
-    });
-}
-
-function ActionButton({
-    icon,
-    count,
-    active = false,
-    activeColor = "",
-    hoverColor = "",
-    onClick,
-    disabled = false,
-    animate = false,
-    particleType,
-}: ActionButtonProps) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            disabled={disabled}
-            className={cn(
-                "relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors duration-150 select-none border-0",
-                "text-zinc-500 dark:text-zinc-400 hover:bg-white/70 dark:hover:bg-zinc-800/70",
-                active ? activeColor : hoverColor,
-                disabled && "opacity-50"
-            )}
-        >
-            {/* 粒子爆散层 */}
-            {animate && particleType && (
-                <span className="absolute inset-0 flex items-center justify-start pl-2 pointer-events-none overflow-visible">
-                    {generateParticles(particleType).map((p, i) => (
-                        <span
-                            key={i}
-                            className={particleType === "heart" ? "particle" : "star-particle"}
-                            style={{
-                                width: p.size,
-                                height: p.size,
-                                backgroundColor: particleType === "heart" ? p.color : undefined,
-                                animationDelay: `${p.delay}s`,
-                                "--tx": `${p.tx}px`,
-                                "--ty": `${p.ty}px`,
-                            } as React.CSSProperties}
-                        >
-                            {particleType === "star" && (
-                                <svg width={p.size} height={p.size} viewBox="0 0 12 12" fill={p.color}>
-                                    <path d="M6 0l1.76 3.57L12 4.18 8.82 7.07l.94 4.14L6 9.27 2.24 11.21l.94-4.14L0 4.18l4.24-.61z" />
-                                </svg>
-                            )}
-                        </span>
-                    ))}
-                </span>
-            )}
-
-            <motion.span
-                animate={animate ? { scale: [1, 1.3, 0.95, 1.1, 1] } : {}}
-                transition={{ duration: 0.4, ease: "easeInOut" }}
-                className="inline-flex"
-            >
-                {icon}
-            </motion.span>
-            {count !== undefined && count > 0 && (
-                <span className="tabular-nums font-mono text-[11px]">{count}</span>
-            )}
-        </button>
-    );
-}

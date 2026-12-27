@@ -1,6 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
+import { GLASS_SOFT_PRESET } from "@/lib/liquid-glass-tokens";
+import { loadQyinGlass, syncQyinGlassTheme } from "@/lib/qyin-glass-loader";
+import type { QyinGlassHandle, QyinLiveBackdrop } from "@/types/qyin-glass";
+import { NeuralBackground } from "./neural-background";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -29,6 +34,9 @@ import { MathText } from "@/components/ui/math-text";
 import { FloatingGlyphs } from "./floating-glyphs";
 import { useI18n } from "@/i18n/context";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
+import { ShowcaseParallaxLayer } from "@/components/motion/ShowcaseScrollMotion";
+import { MistWindowBackdrop } from "@/components/motion/MistWindowBackdrop";
 import { cn } from "@/lib/utils";
 import {
     formatAuthorTitle,
@@ -195,10 +203,81 @@ export function Hero({
     hotTopics = [],
 }: HeroProps) {
     const { t, isZh } = useI18n();
+    const { resolvedTheme } = useTheme();
     const tHero = t.hero;
 
     const [selectedPostIndex, setSelectedPostIndex] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
+
+    // 轨道 B（Qyin Liquid Glass 3.0）：清透亮白水晶质感（material: 0.08, clarity: 0.95, opacity: 0.38）
+    const [bgCanvas, setBgCanvas] = useState<HTMLCanvasElement | null>(null);
+    const navGlassRef = useRef<HTMLDivElement>(null);
+    const secondaryCtaRef = useRef<HTMLAnchorElement>(null);
+    const liveBackdropRef = useRef<QyinLiveBackdrop | null>(null);
+    const qyinHandlesRef = useRef<QyinGlassHandle[]>([]);
+
+    const handleFrameReady = useCallback((frameTime: number) => {
+        liveBackdropRef.current?.publish(frameTime);
+    }, []);
+
+    useEffect(() => {
+        const isDark = resolvedTheme === "dark";
+        syncQyinGlassTheme(isDark ? "dark" : "light");
+        for (const h of qyinHandlesRef.current) {
+            h.update({ darkInk: !isDark });
+        }
+    }, [resolvedTheme]);
+
+    useEffect(() => {
+        if (!bgCanvas) return;
+        let disposed = false;
+        const handles: QyinGlassHandle[] = [];
+        let live: QyinLiveBackdrop | null = null;
+
+        loadQyinGlass().then((api) => {
+            if (!api || disposed) return;
+            const isDark = document.documentElement.classList.contains("dark");
+            live = api.liveBackdrop(bgCanvas, { maxAge: 260 });
+            liveBackdropRef.current = live;
+            live.publish(performance.now());
+
+            const brightGlass = {
+                backdrop: live,
+                darkInk: !isDark,
+                reflection: GLASS_SOFT_PRESET.reflection,
+                material: GLASS_SOFT_PRESET.material,
+                clarity: GLASS_SOFT_PRESET.clarity,
+                opacity: GLASS_SOFT_PRESET.opacity,
+                frost: GLASS_SOFT_PRESET.frost,
+                shine: GLASS_SOFT_PRESET.shine,
+                smoothing: GLASS_SOFT_PRESET.smoothing,
+                quality: GLASS_SOFT_PRESET.quality,
+            };
+
+            if (navGlassRef.current) {
+                handles.push(
+                    api.surface(navGlassRef.current, {
+                        ...brightGlass,
+                        glint: false,
+                    })
+                );
+            }
+            if (secondaryCtaRef.current) {
+                handles.push(api.button(secondaryCtaRef.current, brightGlass));
+            }
+            qyinHandlesRef.current = handles;
+        });
+
+        return () => {
+            disposed = true;
+            for (const h of handles) h.destroy();
+            qyinHandlesRef.current = [];
+            live?.dispose();
+            if (liveBackdropRef.current === live) {
+                liveBackdropRef.current = null;
+            }
+        };
+    }, [bgCanvas]);
 
     // 仅展示来自数据库的真实学术热帖，不掺入任何虚构专家或假帖子
     const displayPosts = hotTopics.slice(0, 3);
@@ -247,11 +326,9 @@ export function Hero({
                     </Link>
 
                     <div
+                        ref={navGlassRef}
                         suppressHydrationWarning
-                        className={cn(
-                            GLASS,
-                            "inline-flex items-center gap-1 rounded-full p-1"
-                        )}
+                        className="inline-flex items-center gap-1 rounded-full border-0 bg-white/30 dark:bg-white/[0.06] backdrop-blur-xl p-1 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_6px_24px_-6px_rgba(15,23,42,0.05)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.18),0_8px_24px_-6px_rgba(0,0,0,0.4)]"
                     >
                         {isAuthenticated ? (
                             <Link
@@ -277,17 +354,32 @@ export function Hero({
                             </>
                         )}
                         <span aria-hidden className={DIVIDER_V} />
+                        <ThemeSwitcher variant="icon" className="h-7 w-7" />
+                        <span aria-hidden className={DIVIDER_V} />
                         <LanguageSwitcher variant="toggle" className="p-0.5" />
                     </div>
                 </div>
             </nav>
 
-            {/* === 背景层 1：柔和环境光晕（低饱和、单色温润） === */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {/* === 背景层 0：纯净亮白/墨黑动态粒子画布（Qyin 3.0 清透折射源） === */}
+            <NeuralBackground
+                onCanvasReady={setBgCanvas}
+                onFrameReady={handleFrameReady}
+            />
+
+            {/* === 背景层 0.5：学术雾窗氛围叠层（冷银灰/午夜靛蓝雾晕 + 四边羽化 + 微噪点） === */}
+            <MistWindowBackdrop
+                variant="landing"
+                mode="overlay"
+                className="absolute inset-0"
+            />
+
+            {/* === 背景层 1：柔和环境光晕（低饱和、单色温润 + 轻盈视差） === */}
+            <ShowcaseParallaxLayer offset={24} className="absolute inset-0 overflow-hidden pointer-events-none">
                 <div className="absolute -top-[18%] left-1/2 -translate-x-1/2 w-[960px] h-[540px] rounded-full bg-gradient-to-b from-amber-400/[0.14] via-amber-200/[0.06] to-transparent blur-[140px] dark:from-amber-400/[0.10]" />
                 <div className="absolute top-1/3 -left-[12%] w-[560px] h-[560px] rounded-full bg-sky-400/[0.07] blur-[160px] dark:bg-sky-500/[0.06]" />
                 <div className="absolute bottom-0 -right-[12%] w-[560px] h-[560px] rounded-full bg-amber-400/[0.08] blur-[160px] dark:bg-orange-500/[0.06]" />
-            </div>
+            </ShowcaseParallaxLayer>
 
             {/* === 背景层 2：景深 LaTeX 公式（中心径向遮罩，四周公式清晰柔和） === */}
             <div className="absolute inset-0 pointer-events-none opacity-90 [mask-image:radial-gradient(ellipse_54%_50%_at_50%_50%,transparent_24%,black_76%)]">
@@ -399,11 +491,9 @@ export function Hero({
                                 transition={{ type: "spring", stiffness: 420, damping: 18 }}
                             >
                                 <Link
+                                    ref={secondaryCtaRef}
                                     href={postHref}
-                                    className={cn(
-                                        GLASS,
-                                        "inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-medium text-zinc-800 hover:bg-white/90 dark:text-zinc-200 dark:hover:bg-zinc-800/60 transition-colors"
-                                    )}
+                                    className="inline-flex h-12 items-center gap-2 rounded-full border-0 bg-white/30 hover:bg-white/55 dark:bg-white/[0.07] dark:hover:bg-white/[0.12] px-7 text-sm font-medium text-zinc-800 dark:text-zinc-100 backdrop-blur-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_6px_20px_-6px_rgba(15,23,42,0.06)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.2)] transition-colors"
                                 >
                                     <Compass className="h-4 w-4 text-amber-600 dark:text-amber-300" />
                                     {tHero.browseBtn}

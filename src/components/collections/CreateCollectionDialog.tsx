@@ -409,7 +409,8 @@ export function CreateCollectionDialog({ open, onOpenChange, editingCollection, 
 
                         {/* 若开启了导读文章，提供指定导读文章选择器 */}
                         {onlyShowLeadPostInFeed && (
-                            <div className="pt-2.5 border-t border-zinc-200/50 dark:border-zinc-800/50 space-y-1.5">
+                            <div className="pt-1 space-y-2">
+                                <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
                                 <Label className="text-[11px] font-medium text-muted-foreground">
                                     指定主页展示的导读文章
                                 </Label>

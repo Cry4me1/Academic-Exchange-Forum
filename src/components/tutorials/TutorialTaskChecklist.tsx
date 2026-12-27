@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, Sparkles, Lightbulb, CheckCheck } from "lucide-react";
+import { Sparkles, Lightbulb, CheckCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { trackPointer120fps } from "@/lib/motion-tokens";
 import { useI18n } from "@/i18n/context";
@@ -124,16 +124,28 @@ export function TutorialTaskChecklist({
                     >
                         <div
                             className={cn(
-                                "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-0 mt-0.5 transition-[background-color,color,box-shadow] duration-200",
+                                "relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-0 mt-0.5 transition-[background-color,color,box-shadow] duration-200",
                                 task.isCompleted
                                     ? "bg-emerald-500 text-white shadow-[0_2px_8px_rgba(16,185,129,0.35),inset_0_1px_0.5px_rgba(255,255,255,0.5)]"
                                     : "bg-white/85 dark:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12)]"
                             )}
                         >
-                            {task.isCompleted ? (
-                                <Check className="h-3.5 w-3.5 stroke-[2.5]" />
-                            ) : (
-                                <span className="text-[11px] font-mono font-medium tabular-nums">
+                            <svg
+                                viewBox="0 0 16 16"
+                                className="h-3.5 w-3.5 fill-none stroke-current"
+                                strokeWidth={2.4}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M3.5 8.5l3 3 6-7"
+                                    className="transition-[stroke-dashoffset] duration-220 ease-[var(--ease-out-snappy)] [stroke-dasharray:18] motion-reduce:transition-none"
+                                    style={{ strokeDashoffset: task.isCompleted ? 0 : 18 }}
+                                />
+                            </svg>
+                            {!task.isCompleted && (
+                                <span className="absolute text-[11px] font-mono font-medium tabular-nums">
                                     {idx + 1}
                                 </span>
                             )}
@@ -143,13 +155,18 @@ export function TutorialTaskChecklist({
                             <div className="flex items-center justify-between gap-2">
                                 <h3
                                     className={cn(
-                                        "text-xs sm:text-sm font-medium truncate transition-colors duration-150",
+                                        "relative inline-block max-w-full text-xs sm:text-sm font-medium truncate transition-colors duration-150",
                                         task.isCompleted
                                             ? "text-emerald-800 dark:text-emerald-300"
                                             : "text-zinc-900 dark:text-zinc-100"
                                     )}
                                 >
                                     {task.title}
+                                    <span
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute left-0 right-0 top-[53%] h-[1.5px] origin-left rounded-full bg-emerald-600/45 dark:bg-emerald-300/45 transition-transform duration-300 ease-[var(--ease-out-snappy)] motion-reduce:transition-none"
+                                        style={{ transform: task.isCompleted ? "scaleX(1)" : "scaleX(0)" }}
+                                    />
                                 </h3>
                                 {/* 固定槽位状态胶囊，零布局跳动 */}
                                 <span

@@ -367,7 +367,8 @@ export function TableOfContents({
 
                             {/* 浮动模式下的学术要素 */}
                             {allAcademicItems.length > 0 && (
-                                <div className="mt-3 pt-2 border-t border-border/40 space-y-1">
+                                <div className="mt-3 space-y-1">
+                                    <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent mb-2" />
                                     <div className="text-[10px] font-semibold text-muted-foreground uppercase mb-1">
                                         学术要素 ({allAcademicItems.length})
                                     </div>
@@ -460,7 +461,7 @@ export function TableOfContents({
                                     onKeyDown={(e) => handleKeyDown(e, heading.id, index)}
                                     data-toc-index={index}
                                     className={cn(
-                                        "text-left w-full py-1.5 px-2 rounded-lg truncate transition-all duration-200",
+                                        "text-left w-full py-1.5 px-2 rounded-full truncate transition-all duration-200",
                                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                                         heading.level === 1
                                             ? "pl-4 text-xs sm:text-sm font-medium"
@@ -489,7 +490,8 @@ export function TableOfContents({
 
             {/* 学术要素速览 (Academic Index Navigator) */}
             {allAcademicItems.length > 0 && (
-                <div className="pt-3 border-t border-border/40">
+                <div className="pt-1">
+                    <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent mb-3" />
                     <div className="flex items-center justify-between mb-2.5">
                         <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5 text-blue-500" />
@@ -506,7 +508,7 @@ export function TableOfContents({
                                 key={item.id}
                                 type="button"
                                 onClick={() => scrollToAcademicElement(item)}
-                                className="w-full text-left px-2 py-1.5 rounded-md hover:bg-muted/50 transition-colors flex items-center justify-between group"
+                                className="w-full text-left px-2.5 py-1.5 rounded-full hover:bg-muted/50 transition-colors flex items-center justify-between group"
                             >
                                 <div className="truncate flex items-center gap-1.5">
                                     <span className="font-semibold text-primary shrink-0">

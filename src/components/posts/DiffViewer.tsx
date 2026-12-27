@@ -161,7 +161,7 @@ export function DiffViewer({
         <div className="h-full flex flex-col">
             {/* 标题变化 */}
             {oldTitle !== newTitle && (
-                <div className="p-4 bg-muted/50 rounded-lg border mb-4 shrink-0">
+                <div className="p-4 bg-zinc-100/60 dark:bg-white/[0.04] rounded-2xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)] mb-4 shrink-0">
                     <h4 className="text-sm font-medium mb-3 text-muted-foreground">
                         标题变化
                     </h4>
@@ -197,7 +197,7 @@ export function DiffViewer({
 
                 {/* 差异对比视图 */}
                 <TabsContent value="diff" className="flex-1 overflow-auto m-0 mt-0">
-                    <div className="p-4 bg-muted/30 rounded-lg border h-full">
+                    <div className="p-4 bg-zinc-100/50 dark:bg-white/[0.03] rounded-2xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)] h-full">
                         <h4 className="text-sm font-medium mb-3 text-muted-foreground">
                             内容变化
                         </h4>
@@ -235,8 +235,8 @@ export function DiffViewer({
                 <TabsContent value="preview" className="flex-1 overflow-hidden m-0 mt-0">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full">
                         {/* 旧版本 */}
-                        <div className="flex flex-col border rounded-lg overflow-hidden bg-background">
-                            <div className="px-4 py-3 border-b bg-red-500/5 shrink-0">
+                        <div className="flex flex-col border-0 rounded-2xl overflow-hidden bg-white/75 dark:bg-zinc-900/55 backdrop-blur-xl shadow-[0_8px_24px_-4px_rgba(0,0,0,0.06),inset_0_1px_0.5px_rgba(255,255,255,0.85)] dark:shadow-[0_8px_24px_-4px_rgba(0,0,0,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.1)]">
+                            <div className="px-4 py-3 bg-rose-500/[0.06] shrink-0">
                                 <div className="flex items-center gap-2">
                                     <span className="w-3 h-3 rounded-full bg-red-500"></span>
                                     <span className="font-medium text-sm text-red-700 dark:text-red-400">
@@ -255,8 +255,8 @@ export function DiffViewer({
                         </div>
 
                         {/* 新版本 */}
-                        <div className="flex flex-col border rounded-lg overflow-hidden bg-background">
-                            <div className="px-4 py-3 border-b bg-green-500/5 shrink-0">
+                        <div className="flex flex-col border-0 rounded-2xl overflow-hidden bg-white/75 dark:bg-zinc-900/55 backdrop-blur-xl shadow-[0_8px_24px_-4px_rgba(0,0,0,0.06),inset_0_1px_0.5px_rgba(255,255,255,0.85)] dark:shadow-[0_8px_24px_-4px_rgba(0,0,0,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.1)]">
+                            <div className="px-4 py-3 bg-emerald-500/[0.06] shrink-0">
                                 <div className="flex items-center gap-2">
                                     <span className="w-3 h-3 rounded-full bg-green-500"></span>
                                     <span className="font-medium text-sm text-green-700 dark:text-green-400">

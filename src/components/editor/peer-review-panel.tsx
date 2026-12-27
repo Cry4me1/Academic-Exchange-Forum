@@ -2,6 +2,7 @@
 
 import { getMyCredits } from "@/app/(protected)/credits/actions";
 import { Button } from "@/components/ui/button";
+import { LiquidLoader } from "@/components/ui/liquid-loader";
 import { extractTextFromJSON, truncateText } from "@/lib/extract-text";
 import { formatCredits } from "@/lib/utils";
 import { useChat } from "@ai-sdk/react";
@@ -518,29 +519,12 @@ export default function PeerReviewPanel({
                             {isActive && !reviewText && (
                                 <div className="px-5 py-6">
                                     <div className="flex flex-col items-center gap-3.5">
-                                        <motion.div
-                                            animate={{
-                                                scale: [1, 1.08, 1],
-                                                opacity: [0.8, 1, 0.8],
-                                            }}
-                                            transition={{
-                                                duration: 2,
-                                                repeat: Infinity,
-                                                ease: "easeInOut",
-                                            }}
-                                            className="flex items-center justify-center w-12 h-12 rounded-full bg-violet-100 dark:bg-violet-950/60 border-0 text-violet-600 dark:text-violet-400"
-                                        >
-                                            <Brain className="h-6 w-6 animate-pulse" strokeWidth={1.75} />
-                                        </motion.div>
+                                        <div className="flex items-center justify-center w-14 h-14 rounded-full border-0 bg-violet-500/10 dark:bg-violet-400/12 text-violet-600 dark:text-violet-400 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.65),0_8px_24px_-6px_rgba(139,92,246,0.22)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.14),0_8px_24px_-6px_rgba(139,92,246,0.26)]">
+                                            <LiquidLoader variant="paper-fold" size={34} className="text-violet-600 dark:text-violet-400" label="深度评审推理中" />
+                                        </div>
                                         <div className="text-center space-y-1">
                                             <p className="text-xs sm:text-sm font-semibold text-foreground flex items-center justify-center gap-1.5">
                                                 Reviewer #2 正在进行深度推理
-                                                <motion.span
-                                                    animate={{ opacity: [0, 1, 0] }}
-                                                    transition={{ duration: 1.2, repeat: Infinity }}
-                                                >
-                                                    ...
-                                                </motion.span>
                                             </p>
                                             <p className="text-xs text-muted-foreground">
                                                 正在推演学术论据自洽性，请稍候

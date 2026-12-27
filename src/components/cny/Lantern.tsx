@@ -23,9 +23,9 @@ export const Lantern: React.FC<LanternProps> = ({ x, delay, text }) => {
                 <div className="w-0.5 h-24 bg-yellow-500/50"></div>
 
                 {/* Lantern Body */}
-                <div className="relative w-16 h-20 bg-gradient-to-b from-red-700 to-red-900 rounded-lg shadow-lg flex items-center justify-center border-t-4 border-b-4 border-yellow-500">
+                <div className="relative w-16 h-20 bg-gradient-to-b from-red-700 to-red-900 rounded-2xl shadow-lg flex items-center justify-center border-0 shadow-[0_8px_24px_-4px_rgba(185,28,28,0.5),inset_0_3px_0_rgba(234,179,8,0.85),inset_0_-3px_0_rgba(234,179,8,0.85)]">
                     {/* Glow effect inside */}
-                    <div className="absolute inset-0 bg-red-500 opacity-20 blur-md rounded-lg animate-pulse"></div>
+                    <div className="absolute inset-0 bg-red-500 opacity-20 blur-md rounded-2xl animate-pulse"></div>
                     <span className="text-yellow-400 font-serif font-bold text-2xl drop-shadow-md">{text}</span>
                 </div>
 

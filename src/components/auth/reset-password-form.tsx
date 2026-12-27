@@ -9,8 +9,10 @@ import {
 } from "@/lib/validations/auth";
 import { updatePassword } from "@/app/auth/actions";
 import { OBSIDIAN_CTA } from "@/components/landing/liquid-glass";
+import { LiquidLoader } from "@/components/ui/liquid-loader";
+import { PasswordStrengthInput } from "@/components/ui/password-strength-input";
 import { cn } from "@/lib/utils";
-import { ArrowRight, KeyRound, Loader2, Lock } from "lucide-react";
+import { ArrowRight, KeyRound, Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +23,6 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
 export function ResetPasswordForm() {
@@ -67,15 +68,12 @@ export function ResetPasswordForm() {
                                 新密码
                             </FormLabel>
                             <FormControl>
-                                <div className="group/field relative">
-                                    <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 transition-colors group-focus-within/field:text-zinc-700 dark:group-focus-within/field:text-zinc-200" />
-                                    <Input
-                                        type="password"
-                                        placeholder="设置至少 6 位新密码"
-                                        className="pl-10 h-11"
-                                        {...field}
-                                    />
-                                </div>
+                                <PasswordStrengthInput
+                                    placeholder="设置至少 6 位新密码"
+                                    leadingIcon={<KeyRound className="w-4 h-4" />}
+                                    showStrengthMeter
+                                    {...field}
+                                />
                             </FormControl>
                             <FormMessage className="text-xs pl-1" />
                         </FormItem>
@@ -90,15 +88,12 @@ export function ResetPasswordForm() {
                                 确认新密码
                             </FormLabel>
                             <FormControl>
-                                <div className="group/field relative">
-                                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 transition-colors group-focus-within/field:text-zinc-700 dark:group-focus-within/field:text-zinc-200" />
-                                    <Input
-                                        type="password"
-                                        placeholder="再次输入新密码"
-                                        className="pl-10 h-11"
-                                        {...field}
-                                    />
-                                </div>
+                                <PasswordStrengthInput
+                                    placeholder="再次输入新密码"
+                                    leadingIcon={<Lock className="w-4 h-4" />}
+                                    showStrengthMeter={false}
+                                    {...field}
+                                />
                             </FormControl>
                             <FormMessage className="text-xs pl-1" />
                         </FormItem>
@@ -118,13 +113,13 @@ export function ResetPasswordForm() {
                     />
                     {isPending ? (
                         <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <LiquidLoader variant="tide-ring" size={16} className="text-current" label="保存中" />
                             <span>保存中...</span>
                         </>
                     ) : (
                         <>
                             <span>确认更新密码</span>
-                            <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                            <ArrowRight className="w-4 h-4 transition-transform duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5" />
                         </>
                     )}
                 </Button>

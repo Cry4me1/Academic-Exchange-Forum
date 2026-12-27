@@ -89,7 +89,7 @@ export const ChatEditor = forwardRef<ChatEditorRef, ChatEditorProps>(
                 },
                 codeBlock: {
                     HTMLAttributes: {
-                        class: "rounded-lg bg-muted p-3 font-mono text-sm my-1",
+                        class: "rounded-2xl bg-muted p-3 font-mono text-sm my-1",
                     },
                 },
             }),

@@ -46,7 +46,7 @@ const GenerativeMenuSwitch = ({ children, open, onOpenChange }: GenerativeMenuSw
                 },
                 maxWidth: "90vw",
             }}
-            className="flex w-fit max-w-[90vw] overflow-hidden rounded-md border border-muted bg-background shadow-xl"
+            className="flex w-fit max-w-[90vw] overflow-hidden rounded-full border-0 bg-white/88 dark:bg-zinc-900/88 backdrop-blur-2xl shadow-[0_12px_36px_-4px_rgba(0,0,0,0.14),inset_0_1px_1px_rgba(255,255,255,0.92)] dark:shadow-[0_12px_36px_-4px_rgba(0,0,0,0.65),inset_0_1px_0.5px_rgba(255,255,255,0.14)]"
         >
             {open && <AISelector open={open} onOpenChange={onOpenChange} />}
             {!open && (

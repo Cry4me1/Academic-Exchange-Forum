@@ -14,6 +14,7 @@ import {
     type ShowcaseItem,
 } from "@/lib/landing-showcase";
 import { DIVIDER_H, EASE_OUT_EXPO, GLASS, SERIF_STACK, trackPointer } from "./liquid-glass";
+import { ShowcaseReveal } from "@/components/motion/ShowcaseScrollMotion";
 
 const MIN_TRACK_ITEMS = 6;
 
@@ -435,6 +436,178 @@ function MarqueeRow({
     );
 }
 
+/** 单个非对称 Bento 能力卡片（支持主锚点大卡 / 深色代码卡 / 标准三列卡） */
+function CapabilityBentoCard({
+    item,
+    spanClass,
+    variant = "default",
+    delay = 0,
+}: {
+    item: ShowcaseItem;
+    spanClass: string;
+    variant?: "hero-math" | "code-obsidian" | "default";
+    delay?: number;
+}) {
+    const { isZh } = useI18n();
+    const isCodeObsidian = variant === "code-obsidian";
+    const isHeroMath = variant === "hero-math";
+
+    return (
+        <ShowcaseReveal delay={delay} className={spanClass}>
+            <Link
+                href={item.href || "/dashboard"}
+                onMouseMove={trackPointer}
+                className={cn(
+                    "group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-7",
+                    "transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1",
+                    isCodeObsidian
+                        ? "border-0 bg-zinc-950/90 dark:bg-zinc-900/75 text-zinc-100 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.16),0_18px_48px_-12px_rgba(0,0,0,0.35)] hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.24),0_22px_54px_-12px_rgba(0,0,0,0.5),0_0_28px_-8px_rgba(14,165,233,0.28)]"
+                        : cn(
+                              GLASS,
+                              "hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.92),0_20px_48px_-12px_rgba(0,0,0,0.12),0_0_32px_-8px_rgba(245,158,11,0.2)]",
+                              "dark:hover:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_20px_48px_-12px_rgba(0,0,0,0.7),0_0_32px_-8px_rgba(245,158,11,0.18)]"
+                          ),
+                    isHeroMath ? "min-h-[300px] sm:min-h-[320px]" : isCodeObsidian ? "min-h-[300px] sm:min-h-[320px]" : "min-h-[260px]"
+                )}
+            >
+                {/* 120fps 纯白物理镜面漫射 */}
+                <div
+                    aria-hidden
+                    className={cn(
+                        "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100",
+                        isCodeObsidian ? "opacity-0 group-hover:opacity-40" : "dark:group-hover:opacity-25"
+                    )}
+                    style={{
+                        background: isCodeObsidian
+                            ? "radial-gradient(320px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), rgba(255,255,255,0.28), transparent 50%)"
+                            : "radial-gradient(360px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), rgba(255,255,255,0.7), transparent 48%)",
+                    }}
+                />
+
+                {/* 主锚点大卡右下角柔和符号水印 */}
+                {isHeroMath && (
+                    <div
+                        aria-hidden
+                        className="pointer-events-none absolute -bottom-6 -right-3 select-none text-[128px] leading-none opacity-[0.045] dark:opacity-[0.06] text-zinc-900 dark:text-amber-200"
+                    >
+                        <MathText text={`$${item.symbol}$`} />
+                    </div>
+                )}
+
+                <div className="relative z-10 flex items-start justify-between gap-3">
+                    <span
+                        className={cn(
+                            "rounded-full px-3 py-1 text-[11px] font-medium",
+                            isCodeObsidian
+                                ? "bg-sky-500/15 text-sky-300"
+                                : "bg-[rgba(245,158,11,0.10)] text-amber-700 dark:text-amber-300"
+                        )}
+                    >
+                        {item.tags[0]}
+                    </span>
+                    <div
+                        className={cn(
+                            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm transition-transform duration-300 group-hover:scale-105",
+                            isCodeObsidian
+                                ? "bg-white/[0.08] text-sky-200 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.2)]"
+                                : "bg-zinc-900/[0.04] dark:bg-white/[0.06] text-zinc-700 dark:text-amber-200 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.9)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)]"
+                        )}
+                    >
+                        <MathText text={`$${item.symbol}$`} />
+                    </div>
+                </div>
+
+                <div className="relative z-10 mt-5 space-y-2">
+                    <h3
+                        style={{ fontFamily: SERIF_STACK }}
+                        className={cn(
+                            "font-semibold leading-[1.32] tracking-tight transition-colors",
+                            isHeroMath ? "text-xl sm:text-2xl text-zinc-900 dark:text-zinc-50 group-hover:text-amber-700 dark:group-hover:text-amber-300" : isCodeObsidian ? "text-lg sm:text-xl text-white group-hover:text-sky-300" : "text-[17px] text-zinc-900 dark:text-zinc-50 group-hover:text-amber-700 dark:group-hover:text-amber-300"
+                        )}
+                    >
+                        {item.title}
+                    </h3>
+                    {item.highlight && (
+                        <p
+                            className={cn(
+                                "text-xs sm:text-[13px] leading-relaxed",
+                                isCodeObsidian ? "text-zinc-400" : "text-zinc-500 dark:text-zinc-400"
+                            )}
+                        >
+                            {item.highlight}
+                        </p>
+                    )}
+                </div>
+
+                <div className="relative z-10 mt-5 flex flex-1 items-center">
+                    {item.latex && (
+                        <div
+                            className={cn(
+                                "flex w-full items-center justify-center overflow-hidden rounded-2xl px-4 bg-zinc-900/[0.03] dark:bg-white/[0.04] shadow-[inset_0_1px_3px_rgba(0,0,0,0.05)]",
+                                isHeroMath ? "min-h-[116px] py-5" : "min-h-[84px] py-3.5"
+                            )}
+                        >
+                            <MathText
+                                text={item.latex}
+                                className={cn(
+                                    "max-w-full overflow-x-auto text-zinc-800 dark:text-amber-100 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                                    isHeroMath ? "text-sm sm:text-base" : "text-xs sm:text-sm"
+                                )}
+                            />
+                        </div>
+                    )}
+                    {item.codeSnippet && (
+                        <div className="w-full overflow-hidden rounded-2xl p-4 bg-black/55 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_10px_28px_-8px_rgba(0,0,0,0.5)]">
+                            <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-sky-200/90">
+                                {item.codeSnippet}
+                            </pre>
+                        </div>
+                    )}
+                </div>
+
+                <div className="relative z-10 mt-5">
+                    <div
+                        className={cn(
+                            "h-[1px] w-full bg-gradient-to-r from-transparent to-transparent",
+                            isCodeObsidian ? "via-white/15" : "via-zinc-200/80 dark:via-zinc-800/80"
+                        )}
+                    />
+                    <div className="flex items-center justify-between pt-3.5">
+                        <div className="min-w-0">
+                            <div
+                                className={cn(
+                                    "truncate text-xs font-medium",
+                                    isCodeObsidian ? "text-zinc-200" : "text-zinc-800 dark:text-zinc-200"
+                                )}
+                            >
+                                {item.author.name}
+                            </div>
+                            <div
+                                className={cn(
+                                    "truncate text-[11px]",
+                                    isCodeObsidian ? "text-zinc-500" : "text-zinc-500 dark:text-zinc-400"
+                                )}
+                            >
+                                {isZh ? "点击直达体验" : "Open live module"}
+                            </div>
+                        </div>
+                        <div
+                            className={cn(
+                                "ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-300",
+                                isCodeObsidian
+                                    ? "bg-white/[0.08] text-zinc-300 group-hover:bg-white/90 group-hover:text-zinc-950"
+                                    : "bg-zinc-900/[0.04] dark:bg-white/[0.06] text-zinc-500 dark:text-zinc-300 group-hover:bg-zinc-950/85 group-hover:text-white dark:group-hover:bg-white/90 dark:group-hover:text-zinc-950"
+                            )}
+                        >
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                        </div>
+                    </div>
+                </div>
+            </Link>
+        </ShowcaseReveal>
+    );
+}
+
 interface FeaturesProps {
     posts?: ShowcaseItem[];
 }
@@ -442,6 +615,7 @@ interface FeaturesProps {
 export function Features({ posts = [] }: FeaturesProps) {
     const { t, isZh } = useI18n();
     const capabilityItems = useMemo(() => buildCapabilityItems(isZh), [isZh]);
+    const [katexItem, sandboxItem, backlinkItem, duelItem, interactiveItem] = capabilityItems;
 
     return (
         <section className="relative overflow-hidden bg-[#fafafc] py-20 sm:py-24 text-zinc-900 dark:bg-[#07090e] dark:text-zinc-50 transition-colors duration-700">
@@ -486,11 +660,84 @@ export function Features({ posts = [] }: FeaturesProps) {
                 </p>
             </motion.div>
 
-            {/* 双行错向无限跑马灯：上排展示站内真实学术帖子，下排展示平台真实核心能力 */}
-            <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-                {posts.length > 0 && <MarqueeRow items={posts} direction="left" />}
-                <MarqueeRow items={capabilityItems} direction="right" />
+            {/* 第一层：12 列非对称 Bento 核心能力矩阵（7+5 主锚点 + 4+4+4 支撑） */}
+            <div className="relative z-10 mx-auto max-w-6xl px-6">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+                    {katexItem && (
+                        <CapabilityBentoCard
+                            item={katexItem}
+                            spanClass="md:col-span-7"
+                            variant="hero-math"
+                            delay={0.04}
+                        />
+                    )}
+                    {sandboxItem && (
+                        <CapabilityBentoCard
+                            item={sandboxItem}
+                            spanClass="md:col-span-5"
+                            variant="code-obsidian"
+                            delay={0.1}
+                        />
+                    )}
+                    {backlinkItem && (
+                        <CapabilityBentoCard
+                            item={backlinkItem}
+                            spanClass="md:col-span-4"
+                            delay={0.14}
+                        />
+                    )}
+                    {duelItem && (
+                        <CapabilityBentoCard
+                            item={duelItem}
+                            spanClass="md:col-span-4"
+                            delay={0.18}
+                        />
+                    )}
+                    {interactiveItem && (
+                        <CapabilityBentoCard
+                            item={interactiveItem}
+                            spanClass="md:col-span-4"
+                            delay={0.22}
+                        />
+                    )}
+                </div>
             </div>
+
+            {/* 第二层：动态社区实况研讨单轨流（静态精雕 Bento × 动态流淌内容节奏对比） */}
+            {posts.length > 0 && (
+                <div className="relative z-10 mt-16 sm:mt-20">
+                    <div className="mx-auto max-w-6xl px-6 mb-6">
+                        <div className={DIVIDER_H} />
+                        <div className="mt-8 flex items-center justify-between gap-4">
+                            <div>
+                                <p className="text-xs font-medium tracking-wider uppercase text-amber-600 dark:text-amber-400">
+                                    {isZh ? "LIVE SCHOLARLY STREAM" : "LIVE SCHOLARLY STREAM"}
+                                </p>
+                                <h3
+                                    style={{ fontFamily: SERIF_STACK }}
+                                    className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
+                                >
+                                    {isZh ? "正在发生的真实学术研讨" : "Real Discussions Happening Now"}
+                                </h3>
+                            </div>
+                            <Link
+                                href="/trending"
+                                className={cn(
+                                    GLASS,
+                                    "hidden sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white transition-colors"
+                                )}
+                            >
+                                <span>{isZh ? "浏览全部热门" : "Explore trending"}</span>
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                            </Link>
+                        </div>
+                    </div>
+
+                    <div className="relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+                        <MarqueeRow items={posts} direction="left" />
+                    </div>
+                </div>
+            )}
         </section>
     );
 }

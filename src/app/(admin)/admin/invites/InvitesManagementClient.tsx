@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { CopyMorphButton } from "@/components/ui/copy-morph-button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,12 +37,10 @@ import {
     Users,
     Sparkles,
     Search,
-    Copy,
     Trash2,
     Loader2,
     RefreshCw,
     Download,
-    Check,
     AlertTriangle,
     X,
 } from "lucide-react";
@@ -86,7 +85,6 @@ export function InvitesManagementClient() {
     const [statusFilter, setStatusFilter] = useState("all");
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
-    const [copiedId, setCopiedId] = useState<string | null>(null);
 
     // 批量选中管理
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -239,14 +237,6 @@ export function InvitesManagementClient() {
         } catch {
             toast.error("网络异常");
         }
-    };
-
-    // 单个复制
-    const handleCopy = (id: string, code: string) => {
-        navigator.clipboard.writeText(code);
-        setCopiedId(id);
-        toast.success(`已复制邀请码: ${code}`);
-        setTimeout(() => setCopiedId(null), 2000);
     };
 
     // 导出 CSV
@@ -515,19 +505,15 @@ export function InvitesManagementClient() {
                                                         <span className="font-mono font-bold tracking-wider text-xs px-2 py-1 bg-muted rounded border border-border/50 text-foreground">
                                                             {item.code}
                                                         </span>
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            className="w-6 h-6 text-muted-foreground hover:text-foreground"
-                                                            onClick={() => handleCopy(item.id, item.code)}
+                                                        <CopyMorphButton
+                                                            valueToCopy={item.code}
+                                                            surface="ghost"
+                                                            auraTone="emerald"
+                                                            className="w-6 h-6"
+                                                            iconClassName="w-3.5 h-3.5"
                                                             title="复制邀请码"
-                                                        >
-                                                            {copiedId === item.id ? (
-                                                                <Check className="w-3.5 h-3.5 text-green-500" />
-                                                            ) : (
-                                                                <Copy className="w-3.5 h-3.5" />
-                                                            )}
-                                                        </Button>
+                                                            onCopied={() => toast.success(`已复制邀请码: ${item.code}`)}
+                                                        />
                                                     </div>
                                                 </TableCell>
 

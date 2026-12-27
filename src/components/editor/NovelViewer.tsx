@@ -158,6 +158,8 @@ export default function NovelViewer({
             // 1. 处理公式：Desmos 函数交互 + 独立块级长公式推导自适应展开 + 点击复制 + \tag 原生右对齐锁定
             renders.forEach((renderElNode, index) => {
                 const renderEl = renderElNode as HTMLElement;
+                if (renderEl.dataset.mathPortalScanned === "true") return;
+                renderEl.dataset.mathPortalScanned = "true";
 
                 // 严格只读取紧邻的前置隐藏编辑节点或自身内部的 KaTeX annotation，绝不跨兄弟节点误取父级第一个公式
                 const prevSibling = renderEl.previousElementSibling as HTMLElement | null;
@@ -218,14 +220,19 @@ export default function NovelViewer({
                     }
                 }
 
-                // 仅对【独占段落的独立块级复杂公式】在段落外部（兄弟层级）挂载展开/精读条，绝不向 <p> 内部注入 <div>！
+                // 仅对【独占段落的独立块级/推导公式】在段落外部（兄弟层级）挂载展开/验算精读条，绝不向 <p> 内部注入 <div>！
+                const hasStandaloneDerivationSignal =
+                    normalizedLatex.length >= 35 ||
+                    /[=≈≡⇒⇔≤≥]|\\(?:approx|equiv|implies|iff|le|ge|sim|propto|to|rightarrow|begin\{)/.test(
+                        normalizedLatex
+                    );
                 const isComplexStandaloneFormula =
                     Boolean(standaloneHost) &&
                     (renderEl.classList.contains("Tiptap-mathematics-render--block") ||
                         renderEl.querySelector(".katex-display") !== null ||
                         normalizedLatex.includes("\\begin{") ||
                         (normalizedLatex.match(/\\\\/g)?.length ?? 0) >= 2 ||
-                        normalizedLatex.length >= 120);
+                        hasStandaloneDerivationSignal);
 
                 if (
                     isComplexStandaloneFormula &&
@@ -256,7 +263,7 @@ export default function NovelViewer({
                     "hover:bg-zinc-500/5",
                     "dark:hover:bg-zinc-400/10",
                     "active:scale-[0.99]",
-                    "rounded-md"
+                    "rounded-xl"
                 );
             });
 
@@ -383,9 +390,31 @@ export default function NovelViewer({
         const t2 = setTimeout(scanAndMount, 300);
         const t3 = setTimeout(scanAndMount, 700);
 
-        // 监听 Tiptap / ProseMirror DOM 异步更新
+        // 监听 Tiptap / ProseMirror DOM 异步更新（忽略已挂载 Portal 容器内部变动，防止递归扫描）
+        const PORTAL_SELECTOR =
+            ".math-expand-portal-container, .math-desmos-portal-container, .sieve-portal-container, .table-chart-portal-container";
+        const isPortalMutation = (mutation: MutationRecord) => {
+            const targetEl =
+                mutation.target instanceof Element
+                    ? mutation.target
+                    : mutation.target.parentElement;
+            if (targetEl?.closest(PORTAL_SELECTOR)) return true;
+
+            if (mutation.addedNodes.length > 0) {
+                const allPortalNodes = Array.from(mutation.addedNodes).every(
+                    (node) =>
+                        node instanceof Element &&
+                        (node.matches(PORTAL_SELECTOR) || Boolean(node.closest(PORTAL_SELECTOR)))
+                );
+                if (allPortalNodes) return true;
+            }
+            return false;
+        };
+
         let observerDebounceTimer: NodeJS.Timeout | null = null;
-        const observer = new MutationObserver(() => {
+        const observer = new MutationObserver((mutations) => {
+            if (mutations.every(isPortalMutation)) return;
+
             if (observerDebounceTimer) clearTimeout(observerDebounceTimer);
             observerDebounceTimer = setTimeout(() => {
                 scanAndMount();
@@ -430,6 +459,7 @@ export default function NovelViewer({
                 });
                 container.querySelectorAll(".Tiptap-mathematics-render").forEach(el => {
                     delete (el as HTMLElement).dataset.latexSource;
+                    delete (el as HTMLElement).dataset.mathPortalScanned;
                 });
             }
         };

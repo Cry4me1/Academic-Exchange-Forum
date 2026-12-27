@@ -153,7 +153,7 @@ export function CollectionCover({
             {/* 顶部玻璃胶囊水印 */}
             {showWatermark && !isSm && (
                 <div className="relative z-20 flex items-center justify-between px-3.5 pt-3 pointer-events-none">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.2)]">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border-0 bg-white/[0.1] backdrop-blur-xl shadow-[0_2px_10px_rgba(0,0,0,0.22),inset_0_1px_0.5px_rgba(255,255,255,0.35)]">
                         <span
                             className="w-1.5 h-1.5 rounded-full shadow-[0_0_8px_currentColor] animate-pulse"
                             style={{ backgroundColor: preset.accentColor, color: preset.accentColor }}
@@ -182,8 +182,7 @@ export function CollectionCover({
                         className={cn(
                             "relative flex items-center justify-center transition-all duration-500 group-hover:scale-105",
                             // 标志性超椭圆与高折射率玻璃质感
-                            "backdrop-blur-2xl bg-white/[0.14] dark:bg-white/[0.09]",
-                            "border border-white/30 border-t-white/60 border-b-black/30",
+                            "border-0 backdrop-blur-2xl bg-white/[0.14] dark:bg-white/[0.09]",
                             isSm && "p-2 rounded-xl shadow-lg",
                             size === "md" && "p-3 rounded-[20px]",
                             (isLg || isHero) && "p-3.5 sm:p-4 rounded-[24px]"

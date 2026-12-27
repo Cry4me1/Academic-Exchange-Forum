@@ -51,7 +51,7 @@ export function MobileMathBubbleBar({ isOpen, onClose }: MobileMathBubbleBarProp
                 transition={{ duration: 0.18 }}
                 className="w-full bg-white/95 dark:bg-zinc-900/95 backdrop-blur-2xl border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85),0_-4px_16px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12),0_-4px_20px_rgba(0,0,0,0.5)] px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-pan-x select-none"
             >
-                <div className="flex items-center gap-1 shrink-0 pr-1 border-r border-zinc-200/80 dark:border-zinc-800/80">
+                <div className="flex items-center gap-1 shrink-0 pr-1">
                     <span className="text-[10px] font-semibold text-zinc-500 font-mono">LaTeX</span>
                     <button
                         type="button"
@@ -68,7 +68,7 @@ export function MobileMathBubbleBar({ isOpen, onClose }: MobileMathBubbleBarProp
                             key={item.label}
                             type="button"
                             onClick={() => handleInsert(item.code)}
-                            className="px-2 py-1 rounded-lg text-xs font-mono font-medium bg-zinc-100/90 dark:bg-zinc-800/90 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border-0 active:scale-90 transition-transform cursor-pointer shrink-0 shadow-xs"
+                            className="px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-zinc-100/90 dark:bg-zinc-800/90 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border-0 active:scale-90 transition-transform cursor-pointer shrink-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.1)]"
                             title={item.desc}
                         >
                             {item.label}

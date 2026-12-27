@@ -2,6 +2,7 @@
 
 import { UserCount } from "@/components/UserCount";
 import { FloatingGlyphs } from "@/components/landing/floating-glyphs";
+import { MistWindowBackdrop } from "@/components/motion/MistWindowBackdrop";
 import {
     DIVIDER_V,
     GLASS,
@@ -50,16 +51,9 @@ export default function AuthLayout({
 }) {
     return (
         <MotionConfig reducedMotion="user">
-            <div className="relative min-h-screen-dvh flex flex-col justify-between overflow-x-hidden bg-[#fafafc] dark:bg-[#07090e] transition-colors duration-500">
-                {/* === 背景层 1：低饱和温润单色环境微光晕 === */}
-                <div
-                    aria-hidden
-                    className="pointer-events-none fixed inset-0 overflow-hidden z-0"
-                >
-                    <div className="absolute -top-[16%] left-1/2 -translate-x-1/2 w-[880px] h-[480px] rounded-full bg-gradient-to-b from-amber-400/[0.13] via-amber-200/[0.05] to-transparent blur-[140px] dark:from-amber-400/[0.09]" />
-                    <div className="absolute top-1/3 -left-[10%] w-[520px] h-[520px] rounded-full bg-sky-400/[0.07] blur-[150px] dark:bg-sky-500/[0.06]" />
-                    <div className="absolute -bottom-[12%] -right-[10%] w-[520px] h-[520px] rounded-full bg-amber-400/[0.08] blur-[150px] dark:bg-orange-500/[0.06]" />
-                </div>
+            <div className="relative min-h-screen-dvh flex flex-col justify-between overflow-x-hidden bg-[#eef1f6] dark:bg-[#090d16] transition-colors duration-500">
+                {/* === 背景层 1：学术雾窗氛围画板（冷银灰/午夜靛蓝光影 + 四边羽化 + 微噪点） === */}
+                <MistWindowBackdrop variant="auth" />
 
                 {/* === 背景层 2：景深漂浮学术公式（中心径向消融遮罩，避免干扰阅读） === */}
                 <div
@@ -224,9 +218,9 @@ export default function AuthLayout({
                                     onMouseMove={trackPointer}
                                     className={cn(
                                         "group/card relative overflow-hidden rounded-3xl border-0 p-6 sm:p-8",
-                                        "bg-white/78 dark:bg-zinc-900/62 backdrop-blur-2xl",
-                                        "shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),0_24px_64px_-12px_rgba(0,0,0,0.09),0_8px_32px_-4px_rgba(0,0,0,0.05)]",
-                                        "dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.14),0_24px_64px_-12px_rgba(0,0,0,0.65)]"
+                                        "bg-white/70 dark:bg-[#0d1424]/58 backdrop-blur-2xl backdrop-saturate-[1.45]",
+                                        "shadow-[inset_0_1px_1px_rgba(255,255,255,0.88),0_24px_64px_-12px_rgba(15,23,42,0.10),0_8px_32px_-4px_rgba(15,23,42,0.06)]",
+                                        "dark:shadow-[inset_0_1px_0.5px_rgba(203,218,242,0.14),0_24px_64px_-12px_rgba(2,6,18,0.7)]"
                                     )}
                                 >
                                     {/* 顶部极细物理透光光缝 */}

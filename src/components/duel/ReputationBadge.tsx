@@ -28,32 +28,32 @@ function checkIsDeveloper(score: number, explicitDeveloper?: boolean): boolean {
 }
 
 // 紧凑克制低饱和度现代配色体系
-function getRank(score: number, isDeveloper?: boolean): { name: string; color: string; bgColor: string; borderColor: string; icon: string; isDev?: boolean } {
+function getRank(score: number, isDeveloper?: boolean): { name: string; color: string; bgColor: string; auraShadow: string; icon: string; isDev?: boolean } {
     // 开发者特殊段位
     if (checkIsDeveloper(score, isDeveloper)) {
         return {
             name: "系统开发者",
             color: "text-zinc-700 dark:text-zinc-300",
             bgColor: "bg-zinc-100/90 dark:bg-zinc-800/90",
-            borderColor: "border-zinc-200/80 dark:border-zinc-700/80",
+            auraShadow: "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.85)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.14)]",
             icon: "⚡",
             isDev: true
         };
     }
     if (score >= 500) {
-        return { name: "学术泰斗", color: "text-amber-700 dark:text-amber-400", bgColor: "bg-amber-500/8 dark:bg-amber-500/15", borderColor: "border-amber-500/25", icon: "👑" };
+        return { name: "学术泰斗", color: "text-amber-700 dark:text-amber-400", bgColor: "bg-amber-500/10 dark:bg-amber-500/15", auraShadow: "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.7),0_0_8px_rgba(245,158,11,0.18)]", icon: "👑" };
     } else if (score >= 300) {
-        return { name: "资深学者", color: "text-purple-700 dark:text-purple-400", bgColor: "bg-purple-500/8 dark:bg-purple-500/15", borderColor: "border-purple-500/25", icon: "🎓" };
+        return { name: "资深学者", color: "text-purple-700 dark:text-purple-400", bgColor: "bg-purple-500/10 dark:bg-purple-500/15", auraShadow: "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.7),0_0_8px_rgba(168,85,247,0.16)]", icon: "🎓" };
     } else if (score >= 200) {
-        return { name: "知名研究员", color: "text-blue-700 dark:text-blue-400", bgColor: "bg-blue-500/8 dark:bg-blue-500/15", borderColor: "border-blue-500/25", icon: "📚" };
+        return { name: "知名研究员", color: "text-blue-700 dark:text-blue-400", bgColor: "bg-blue-500/10 dark:bg-blue-500/15", auraShadow: "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.7),0_0_8px_rgba(59,130,246,0.16)]", icon: "📚" };
     } else if (score >= 150) {
-        return { name: "助理研究员", color: "text-cyan-700 dark:text-cyan-400", bgColor: "bg-cyan-500/8 dark:bg-cyan-500/15", borderColor: "border-cyan-500/25", icon: "🔬" };
+        return { name: "助理研究员", color: "text-cyan-700 dark:text-cyan-400", bgColor: "bg-cyan-500/10 dark:bg-cyan-500/15", auraShadow: "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.7)]", icon: "🔬" };
     } else if (score >= 100) {
-        return { name: "学术新秀", color: "text-emerald-700 dark:text-emerald-400", bgColor: "bg-emerald-500/8 dark:bg-emerald-500/15", borderColor: "border-emerald-500/25", icon: "🌱" };
+        return { name: "学术新秀", color: "text-emerald-700 dark:text-emerald-400", bgColor: "bg-emerald-500/10 dark:bg-emerald-500/15", auraShadow: "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.7)]", icon: "🌱" };
     } else if (score >= 50) {
-        return { name: "求知学徒", color: "text-zinc-600 dark:text-zinc-400", bgColor: "bg-zinc-100 dark:bg-zinc-800/60", borderColor: "border-zinc-200/80 dark:border-zinc-700/80", icon: "📖" };
+        return { name: "求知学徒", color: "text-zinc-600 dark:text-zinc-400", bgColor: "bg-zinc-100/90 dark:bg-zinc-800/60", auraShadow: "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.1)]", icon: "📖" };
     } else {
-        return { name: "论坛新人", color: "text-zinc-500 dark:text-zinc-400", bgColor: "bg-zinc-100/60 dark:bg-zinc-800/40", borderColor: "border-zinc-200/60 dark:border-zinc-800/60", icon: "👤" };
+        return { name: "论坛新人", color: "text-zinc-500 dark:text-zinc-400", bgColor: "bg-zinc-100/70 dark:bg-zinc-800/40", auraShadow: "shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.7)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.08)]", icon: "👤" };
     }
 }
 
@@ -150,7 +150,7 @@ export function ReputationBadge({
                         {/* 决斗统计 */}
                         {showStats && (wins > 0 || losses > 0) && (
                             <>
-                                <div className="h-px bg-border" />
+                                <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
                                 <div className="grid grid-cols-3 gap-2 text-center">
                                     <div className="space-y-1">
                                         <div className="flex items-center justify-center gap-1 text-green-500">
@@ -202,8 +202,8 @@ export function ReputationBadgeCompact({ score, isDeveloper }: { score: number; 
             <Tooltip>
                 <TooltipTrigger asChild>
                     <span
-                        className={`inline-flex items-center gap-1 h-4.5 px-1.5 rounded-full text-[10px] font-mono font-semibold cursor-help border select-none shadow-2xs
-                            ${rank.bgColor} ${rank.color} ${rank.borderColor}`}
+                        className={`inline-flex items-center gap-1 h-4.5 px-1.5 rounded-full text-[10px] font-mono font-semibold cursor-help border-0 select-none backdrop-blur-md
+                            ${rank.bgColor} ${rank.color} ${rank.auraShadow}`}
                     >
                         <Shield className="h-2.5 w-2.5 opacity-70" strokeWidth={1.75} />
                         <span>{isDevMode ? "∞" : score}</span>

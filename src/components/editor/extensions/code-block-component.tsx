@@ -436,7 +436,7 @@ export function CodeBlockComponent({
             <div className="px-4 py-3 font-mono text-[11px] leading-relaxed max-h-72 overflow-y-auto overscroll-contain">
               {isRunning ? (
                 <div className="py-6 flex items-center justify-center text-zinc-500 gap-2 font-mono text-xs">
-                  <div className="w-3 h-3 border-2 border-zinc-400 border-t-transparent rounded-full animate-spin" />
+                  <span className="inline-block w-3 h-3 rounded-full bg-zinc-400/70 animate-pulse" aria-hidden="true" />
                   <span>GPU 硬件正在加速计算计算图...</span>
                 </div>
               ) : activeTab === "stdout" ? (

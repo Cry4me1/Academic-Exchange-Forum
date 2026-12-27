@@ -1361,12 +1361,15 @@ export default function AcademicQuickToolbar({
                             </PopoverTrigger>
                             <PopoverContent align="end" className="w-80 p-4 text-xs rounded-2xl border-0 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.15),inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.12)]">
                                 <div className="space-y-2.5">
-                                    <div className="flex items-center justify-between border-b border-zinc-200/50 dark:border-zinc-800/60 pb-2">
-                                        <span className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                                            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                                            学术与排版快捷指令
-                                        </span>
-                                        <span className="text-[10px] font-mono bg-zinc-200/50 dark:bg-zinc-800/60 px-2 py-0.5 rounded-full text-zinc-600 dark:text-zinc-400">输入 / 唤起</span>
+                                    <div className="space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                                                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                                                学术与排版快捷指令
+                                            </span>
+                                            <span className="text-[10px] font-mono bg-zinc-200/50 dark:bg-zinc-800/60 px-2 py-0.5 rounded-full text-zinc-600 dark:text-zinc-400">输入 / 唤起</span>
+                                        </div>
+                                        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
                                     </div>
                                     <p className="text-[11px] text-muted-foreground leading-relaxed">
                                         在正文任意新行输入 <kbd className="font-mono bg-zinc-200/60 dark:bg-zinc-800/80 px-1.5 py-0.5 rounded-full border-0 text-foreground">/</kbd> 即可直接弹出命令列表，亦可使用以下常用快捷语法：

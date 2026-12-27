@@ -127,9 +127,9 @@ export function PostHistoryDialog({
                                         <button
                                             key={rev.id}
                                             onClick={() => loadDiff(rev.revision_number)}
-                                            className={`w-full p-3 text-left rounded-lg transition-all ${selectedRevision === rev.revision_number
-                                                ? "bg-primary/10 border border-primary/30"
-                                                : "hover:bg-muted/50 border border-transparent"
+                                            className={`w-full p-3 text-left rounded-2xl border-0 transition-all ${selectedRevision === rev.revision_number
+                                                ? "bg-primary/10 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.7),0_4px_14px_-2px_rgba(14,165,233,0.18)]"
+                                                : "hover:bg-muted/50"
                                                 }`}
                                         >
                                             <div className="flex items-center gap-2 mb-2">

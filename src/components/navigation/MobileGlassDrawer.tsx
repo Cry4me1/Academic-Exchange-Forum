@@ -3,7 +3,9 @@
 import { useUpdateNotification } from "@/hooks/use-update-notification";
 import { useI18n } from "@/i18n/context";
 import { cn } from "@/lib/utils";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
+import { DIVIDER_H } from "@/lib/liquid-glass-tokens";
+import { MOTION_SPRINGS, shouldDismissByVelocity } from "@/lib/motion-tokens";
 import {
     Bookmark,
     BookMarked,
@@ -38,6 +40,8 @@ export function MobileGlassDrawer({ isOpen, onClose, currentUserId }: MobileGlas
     const router = useRouter();
     const { t } = useI18n();
     const { hasNewUpdate, isLoaded, markAsRead } = useUpdateNotification();
+    const prefersReducedMotion = useReducedMotion();
+    const dragStartRef = useRef<number>(0);
     const supabase = createClient();
 
     const tNav = t.nav;
@@ -170,14 +174,33 @@ export function MobileGlassDrawer({ isOpen, onClose, currentUserId }: MobileGlas
                         className="fixed inset-0 bg-zinc-950/40 dark:bg-black/60 backdrop-blur-sm"
                     />
 
-                    {/* Apple Liquid Glass 右滑无边框抽屉面板 */}
+                    {/* Apple Liquid Glass 右滑无边框抽屉面板（支持可中断速度拖拽关闭） */}
                     <motion.aside
-                        initial={{ x: "100%" }}
-                        animate={{ x: 0 }}
-                        exit={{ x: "100%" }}
-                        transition={{ type: "spring", damping: 28, stiffness: 280 }}
+                        initial={prefersReducedMotion ? { opacity: 0 } : { x: "100%" }}
+                        animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { x: "100%" }}
+                        transition={
+                            prefersReducedMotion
+                                ? { duration: 0.15 }
+                                : MOTION_SPRINGS.sheetGesture
+                        }
+                        drag={prefersReducedMotion ? false : "x"}
+                        dragConstraints={{ left: 0, right: 320 }}
+                        dragElastic={{ left: 0, right: 0.25 }}
+                        onDragStart={() => {
+                            dragStartRef.current = performance.now();
+                        }}
+                        onDragEnd={(_e, info: PanInfo) => {
+                            const elapsed = performance.now() - dragStartRef.current;
+                            if (
+                                info.offset.x > 0 &&
+                                shouldDismissByVelocity(info.offset.x, elapsed, 80, 0.28)
+                            ) {
+                                onClose();
+                            }
+                        }}
                         className={cn(
-                            "relative z-10 w-[84%] max-w-[320px] h-full flex flex-col",
+                            "relative z-10 w-[84%] max-w-[320px] h-full flex flex-col touch-pan-y",
                             "bg-white/85 dark:bg-zinc-900/85 backdrop-blur-2xl border-0",
                             "shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),-8px_0_36px_-6px_rgba(0,0,0,0.18)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.12),-8px_0_40px_-6px_rgba(0,0,0,0.7)]",
                             "pt-safe pb-safe"
@@ -202,7 +225,7 @@ export function MobileGlassDrawer({ isOpen, onClose, currentUserId }: MobileGlas
                         </div>
 
                         {/* 顶部渐变消融微光缝 */}
-                        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent shrink-0" />
+                        <div className={cn(DIVIDER_H, "shrink-0")} />
 
                         {/* 导航功能列表 */}
                         <nav className="flex-1 overflow-y-auto px-3.5 py-3 space-y-1 scrollbar-none">
@@ -215,7 +238,7 @@ export function MobileGlassDrawer({ isOpen, onClose, currentUserId }: MobileGlas
                             {exploreItems.map(renderNavItem)}
 
                             {/* 渐变消融分割微光缝 */}
-                            <div className="my-2.5 h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
+                            <div className={cn("my-2.5", DIVIDER_H)} />
 
                             {/* 我的空间分组 */}
                             <div className="px-2.5 pb-1.5">
@@ -227,7 +250,7 @@ export function MobileGlassDrawer({ isOpen, onClose, currentUserId }: MobileGlas
                         </nav>
 
                         {/* 底部渐变消融微光缝 */}
-                        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent shrink-0" />
+                        <div className={cn(DIVIDER_H, "shrink-0")} />
 
                         {/* 抽屉底部操作区 */}
                         <div className="p-4 space-y-2 shrink-0 bg-white/30 dark:bg-zinc-950/30">

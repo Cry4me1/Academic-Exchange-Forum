@@ -73,7 +73,7 @@ function MentionNodeView({ node }: { node: any }) {
                     data-id={id}
                     data-label={label}
                     data-is-ai="true"
-                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 bg-gradient-to-r from-purple-500/15 via-indigo-500/15 to-cyan-500/15 text-purple-600 dark:text-purple-300 font-semibold text-xs border border-purple-500/30 shadow-xs cursor-default select-none"
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 bg-gradient-to-r from-purple-500/15 via-indigo-500/15 to-cyan-500/15 text-purple-600 dark:text-purple-300 font-medium text-xs border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.6),0_2px_8px_-2px_rgba(139,92,246,0.2)] cursor-default select-none"
                 >
                     <Sparkles className="h-3 w-3 text-purple-500 animate-pulse" />
                     <span>@{label}</span>
@@ -83,7 +83,7 @@ function MentionNodeView({ node }: { node: any }) {
                     data-type="mention"
                     data-id={id}
                     data-label={label}
-                    className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 bg-primary/10 text-primary font-medium text-xs hover:bg-primary/20 transition-colors cursor-default select-none border border-primary/20"
+                    className="inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 bg-primary/10 text-primary font-medium text-xs hover:bg-primary/20 transition-colors cursor-default select-none border-0"
                 >
                     <span>@{label}</span>
                 </span>
@@ -405,8 +405,8 @@ export const MentionViewerNode = Node.create({
                 "data-id": node.attrs.id,
                 href: isAi ? "#" : `/user/${node.attrs.id}`,
                 class: isAi
-                    ? "mention-ai inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 bg-gradient-to-r from-purple-500/15 via-indigo-500/15 to-cyan-500/15 text-purple-600 dark:text-purple-300 font-semibold text-xs border border-purple-500/30 shadow-xs cursor-pointer select-none no-underline hover:opacity-90 transition-opacity"
-                    : "mention inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 bg-primary/10 text-primary font-medium text-xs hover:bg-primary/20 hover:underline transition-colors cursor-pointer select-none no-underline border border-primary/20",
+                    ? "mention-ai inline-flex items-center gap-1 rounded-full px-2 py-0.5 bg-gradient-to-r from-purple-500/15 via-indigo-500/15 to-cyan-500/15 text-purple-600 dark:text-purple-300 font-medium text-xs border-0 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.6)] cursor-pointer select-none no-underline hover:opacity-90 transition-opacity"
+                    : "mention inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 bg-primary/10 text-primary font-medium text-xs hover:bg-primary/20 hover:underline transition-colors cursor-pointer select-none no-underline border-0",
             }),
             `@${node.attrs.label}`,
         ];

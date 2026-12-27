@@ -10,11 +10,11 @@ import {
     Trash2,
     Sparkles,
     ChevronDown,
-    Copy,
     Check,
     Maximize2,
     Minimize2,
 } from "lucide-react";
+import { CopyMorphButton } from "@/components/ui/copy-morph-button";
 import { cn } from "@/lib/utils";
 import {
     SolidGeometryAttrs,
@@ -67,7 +67,6 @@ export function SolidGeometryComponent({
     const geometryData = (node.attrs.geometryData as SolidGeometryData) || defaultPreset.geometryData;
 
     const [isEditorOpen, setIsEditorOpen] = useState(false);
-    const [isCopied, setIsCopied] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
 
     // 全屏时背景页面防滚动与 ESC 监听
@@ -114,19 +113,6 @@ export function SolidGeometryComponent({
             geometryData: JSON.parse(JSON.stringify(preset.geometryData)),
         });
         toast.success(`已切换至【${preset.title}】`);
-    };
-
-    // 复制参数 JSON
-    const handleCopyConfig = () => {
-        const configJson = JSON.stringify(
-            { title, subtitle, presetKey, geometryData },
-            null,
-            2
-        );
-        navigator.clipboard.writeText(configJson);
-        setIsCopied(true);
-        toast.success("已复制立体几何配置 JSON");
-        setTimeout(() => setIsCopied(false), 2000);
     };
 
     return (
@@ -187,14 +173,18 @@ export function SolidGeometryComponent({
                         {/* 右侧工具栏按钮 */}
                         <div className="flex items-center gap-1.5 shrink-0">
                             {/* 复制配置 */}
-                            <button
-                                type="button"
-                                onClick={handleCopyConfig}
+                            <CopyMorphButton
+                                valueToCopy={JSON.stringify(
+                                    { title, subtitle, presetKey, geometryData },
+                                    null,
+                                    2
+                                )}
+                                surface="ghost"
+                                auraTone="emerald"
                                 title="复制几何参数配置"
-                                className="p-1.5 rounded-full border-0 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                            >
-                                {isCopied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
-                            </button>
+                                className="h-7 w-7"
+                                onCopied={() => toast.success("已复制立体几何配置 JSON")}
+                            />
 
                             {/* 作者模式下的专属操作 */}
                             {isEditable && (
@@ -285,7 +275,7 @@ export function SolidGeometryComponent({
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* 顶部标题栏 */}
-                        <div className="flex items-center justify-between p-4 px-6 shrink-0 border-b border-zinc-200/50 dark:border-zinc-800/50">
+                        <div className="flex items-center justify-between p-4 px-6 shrink-0 border-0 shadow-[inset_0_-1px_0_rgba(0,0,0,0.06)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
                                     <Box size={20} />

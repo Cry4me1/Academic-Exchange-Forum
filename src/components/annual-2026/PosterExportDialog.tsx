@@ -1,19 +1,22 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { toBlob, toPng } from "html-to-image";
 import { toast } from "sonner";
 import {
-  Check,
   Copy,
   Download,
   Globe,
-  Loader2,
   RefreshCw,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { CopyMorphButton } from "@/components/ui/copy-morph-button";
+import { DownloadRingButton, type DownloadRingState } from "@/components/ui/download-ring-button";
+import { LiquidLoader } from "@/components/ui/liquid-loader";
+import { MOTION_SPRINGS } from "@/lib/motion-tokens";
 import {
   Dialog,
   DialogContent,
@@ -60,11 +63,19 @@ export function PosterExportDialog({
   onShareStateChange,
 }: Readonly<PosterExportDialogProps>) {
   const [ratio, setRatio] = useState<PosterRatio>("portrait");
-  const [isExporting, setIsExporting] = useState(false);
+  const [downloadState, setDownloadState] = useState<DownloadRingState>("idle");
   const [isCopyingImg, setIsCopyingImg] = useState(false);
   const [isUpdatingShare, setIsUpdatingShare] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
   const posterRef = useRef<HTMLDivElement>(null);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const ratioGroupId = useId();
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+    };
+  }, []);
 
   const archetype = ARCHETYPE_CATALOG[report.archetype_key];
   const {
@@ -126,7 +137,7 @@ export function PosterExportDialog({
   const handleDownload = async () => {
     if (!posterRef.current) return;
 
-    setIsExporting(true);
+    setDownloadState("loading");
 
     try {
       const dataUrl = await toPng(posterRef.current, {
@@ -140,11 +151,13 @@ export function PosterExportDialog({
       document.body.append(link);
       link.click();
       link.remove();
+      setDownloadState("done");
       toast.success("高清年度海报已下载");
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => setDownloadState("idle"), 1500);
     } catch {
+      setDownloadState("idle");
       toast.error("导出失败，请稍后重试");
-    } finally {
-      setIsExporting(false);
     }
   };
 
@@ -179,17 +192,6 @@ export function PosterExportDialog({
     }
   };
 
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopiedLink(true);
-      toast.success("分享链接已复制");
-      globalThis.setTimeout(() => setCopiedLink(false), 1800);
-    } catch {
-      toast.error("复制链接失败");
-    }
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -203,32 +205,44 @@ export function PosterExportDialog({
               导出 2026 年度海报与分享设置
             </DialogTitle>
           </DialogHeader>
-          <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.06] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.14)]">
-            <button
-              type="button"
-              onClick={() => setRatio("portrait")}
-              className={cn(
-                "px-3.5 py-1.5 rounded-full text-xs font-medium border-0 cursor-pointer transition-colors",
-                ratio === "portrait"
-                  ? "bg-white/20 text-white"
-                  : "text-white/60 hover:text-white",
-              )}
-            >
-              9:16 竖版海报
-            </button>
-            <button
-              type="button"
-              onClick={() => setRatio("landscape")}
-              className={cn(
-                "px-3.5 py-1.5 rounded-full text-xs font-medium border-0 cursor-pointer transition-colors",
-                ratio === "landscape"
-                  ? "bg-white/20 text-white"
-                  : "text-white/60 hover:text-white",
-              )}
-            >
-              16:9 横版纪念卡
-            </button>
-          </div>
+          <LayoutGroup id={ratioGroupId}>
+            <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.06] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.14)]">
+              {(
+                [
+                  { id: "portrait", label: "9:16 竖版海报" },
+                  { id: "landscape", label: "16:9 横版纪念卡" },
+                ] as const
+              ).map((item) => {
+                const isSelected = ratio === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setRatio(item.id)}
+                    className={cn(
+                      "relative z-10 px-3.5 py-1.5 rounded-full text-xs font-medium border-0 cursor-pointer transition-colors duration-150",
+                      isSelected
+                        ? "text-white"
+                        : "text-white/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-white",
+                    )}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        aria-hidden="true"
+                        layoutId={prefersReducedMotion ? undefined : `${ratioGroupId}-pill`}
+                        initial={false}
+                        transition={
+                          prefersReducedMotion ? { duration: 0.12 } : MOTION_SPRINGS.fluidPill
+                        }
+                        className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-white/20 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.28)]"
+                      />
+                    )}
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
         </div>
 
         <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/15 to-transparent" />
@@ -437,18 +451,16 @@ export function PosterExportDialog({
                     {shareUrl}
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyLink()}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full border-0 bg-white/12 hover:bg-white/18 text-xs font-medium text-white cursor-pointer transition-colors"
-                    >
-                      {copiedLink ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-300" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5" />
-                      )}
-                      {copiedLink ? "已复制链接" : "复制分享链接"}
-                    </button>
+                    <CopyMorphButton
+                      valueToCopy={shareUrl}
+                      showLabel
+                      idleLabel="复制分享链接"
+                      copiedLabel="已复制链接"
+                      surface="dark"
+                      auraTone="emerald"
+                      className="flex-1 h-9 px-3.5 text-xs"
+                      onCopied={() => toast.success("分享链接已复制")}
+                    />
                     <button
                       type="button"
                       disabled={isUpdatingShare}
@@ -467,27 +479,24 @@ export function PosterExportDialog({
             </div>
 
             <div className="flex flex-col gap-2.5">
-              <button
-                type="button"
+              <DownloadRingButton
+                state={downloadState}
+                idleLabel="下载超清 PNG 海报"
+                loadingLabel="正在渲染 2x 超清海报..."
+                doneLabel="已下载超清海报"
+                idleIcon={<Download className="size-4" strokeWidth={1.75} />}
                 onClick={() => void handleDownload()}
-                disabled={isExporting}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border-0 bg-white text-zinc-950 font-medium text-sm shadow-[0_8px_24px_-4px_rgba(255,255,255,0.3),inset_0_1px_1px_rgba(255,255,255,1)] cursor-pointer transition-transform duration-150 hover:scale-[1.01] active:scale-[0.98]"
-              >
-                {isExporting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Download className="h-4 w-4" strokeWidth={1.75} />
-                )}
-                {isExporting ? "正在渲染 2x 超清海报..." : "下载超清 PNG 海报"}
-              </button>
+                variant="moonlight"
+                className="w-full h-11 text-sm"
+              />
               <button
                 type="button"
                 onClick={() => void handleCopyImage()}
-                disabled={isCopyingImg || isExporting}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border-0 bg-white/[0.1] hover:bg-white/[0.16] text-white font-medium text-sm cursor-pointer transition-colors"
+                disabled={isCopyingImg || downloadState === "loading"}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border-0 bg-white/[0.1] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.16] text-white font-medium text-sm cursor-pointer transition-[transform,background-color] duration-150 active:scale-[0.98]"
               >
                 {isCopyingImg ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <LiquidLoader variant="tide-ring" size={16} className="text-white" label="复制图片中" />
                 ) : (
                   <Copy className="h-4 w-4" strokeWidth={1.75} />
                 )}
