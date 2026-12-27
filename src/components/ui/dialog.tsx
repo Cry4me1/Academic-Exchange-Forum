@@ -73,7 +73,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-full border-0 bg-zinc-200/50 hover:bg-zinc-200/80 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12)] transition-all duration-200 focus:outline-hidden disabled:pointer-events-none cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-full border-0 bg-zinc-200/50 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-zinc-200/80 dark:bg-white/[0.06] dark:[@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/[0.12] text-zinc-600 [@media(hover:hover)_and_(pointer:fine)]:hover:text-zinc-950 dark:text-zinc-400 dark:[@media(hover:hover)_and_(pointer:fine)]:hover:text-zinc-100 shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.75)] dark:shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.12)] active:scale-[0.95] transition-[transform,background-color,color] duration-150 ease-[var(--ease-out-snappy)] motion-reduce:transition-none focus:outline-hidden disabled:pointer-events-none cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
             <span className="sr-only">关闭</span>

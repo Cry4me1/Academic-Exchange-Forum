@@ -3,12 +3,12 @@
 import {
   CircleCheckIcon,
   InfoIcon,
-  Loader2Icon,
   OctagonXIcon,
   TriangleAlertIcon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { LiquidLoader } from "@/components/ui/liquid-loader"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
@@ -33,7 +33,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         info: <InfoIcon className="size-4 text-sky-500" />,
         warning: <TriangleAlertIcon className="size-4 text-amber-500" />,
         error: <OctagonXIcon className="size-4 text-rose-500" />,
-        loading: <Loader2Icon className="size-4 animate-spin text-primary" />,
+        loading: <LiquidLoader variant="tide-ring" size={16} className="text-primary" />,
       }}
       {...props}
     />

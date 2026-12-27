@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MOTION_DURATIONS, MOTION_EASINGS } from "@/lib/motion-tokens";
 
@@ -10,8 +10,12 @@ export interface CopyMorphButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onCopy"> {
   /** 待写入剪贴板的文本（非受控或半受控模式下自动执行复制） */
   valueToCopy?: string;
+  /** 惰性获取待复制文本（避免 SSR 读取 window.location.origin） */
+  getValueToCopy?: () => string;
   /** 外部受控的已复制状态（若不传则由内部管理 2000ms 自动复原） */
   copied?: boolean;
+  /** 常态图标（默认 Copy，分享按钮可传入 Share2 / Link2） */
+  idleIcon?: React.ReactNode;
   /** 复制成功回调 */
   onCopied?: () => void;
   /** 是否显示文字标签（默认 false 仅显示图标；开启后采用 Grid 叠层锁宽确保绝对零布局跳动） */
@@ -36,9 +40,41 @@ export interface CopyMorphButtonProps
  * - CSS Grid 隐式占位层锁死胶囊物理宽度，实现 0.00px 绝对零布局跳动 (Zero Layout Shift)
  * - 复制成功瞬间触发温润琥珀金光晕 (Amber Aura) 并在 2s 后柔和消散
  */
+function AnimatedCheckIcon({
+  className,
+  reducedMotion = false,
+}: {
+  className?: string;
+  reducedMotion?: boolean;
+}) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      className={cn("shrink-0 fill-none stroke-current", className)}
+      strokeWidth={2.3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <motion.path
+        d="M4.5 10.5l3.5 3.5 7.5-8"
+        initial={reducedMotion ? false : { pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={
+          reducedMotion
+            ? { duration: 0 }
+            : { duration: 0.22, ease: MOTION_EASINGS.snappy }
+        }
+      />
+    </svg>
+  );
+}
+
 export function CopyMorphButton({
   valueToCopy,
+  getValueToCopy,
   copied: controlledCopied,
+  idleIcon,
   onCopied,
   showLabel = false,
   idleLabel = "复制",
@@ -80,15 +116,16 @@ export function CopyMorphButton({
       onClick?.(e);
       if (e.defaultPrevented) return;
 
-      if (valueToCopy !== undefined) {
+      const resolvedValue = getValueToCopy ? getValueToCopy() : valueToCopy;
+      if (resolvedValue !== undefined) {
         e.stopPropagation();
         try {
-          await navigator.clipboard.writeText(valueToCopy);
+          await navigator.clipboard.writeText(resolvedValue);
           triggerCopiedState();
         } catch {
           try {
             const textarea = document.createElement("textarea");
-            textarea.value = valueToCopy;
+            textarea.value = resolvedValue;
             textarea.style.position = "fixed";
             textarea.style.opacity = "0";
             document.body.appendChild(textarea);
@@ -102,7 +139,7 @@ export function CopyMorphButton({
         }
       }
     },
-    [onClick, valueToCopy, triggerCopiedState]
+    [onClick, getValueToCopy, valueToCopy, triggerCopiedState]
   );
 
   // 计算较长文案作为隐形撑宽锚点，彻底杜绝切换瞬间周围元素产生哪怕 1px 位移
@@ -151,7 +188,7 @@ export function CopyMorphButton({
           aria-hidden="true"
           className="invisible col-start-1 row-start-1 inline-flex items-center gap-1.5 pointer-events-none font-medium"
         >
-          <Check className={cn("shrink-0", iconClassName)} />
+          <span className={cn("shrink-0", iconClassName)} />
           <span>{longerLabel}</span>
         </span>
       )}
@@ -180,7 +217,10 @@ export function CopyMorphButton({
               transition={morphTransition}
               className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap will-change-[transform,opacity,filter]"
             >
-              <Check className={cn("shrink-0", iconClassName)} strokeWidth={2.25} />
+              <AnimatedCheckIcon
+                className={iconClassName}
+                reducedMotion={Boolean(prefersReducedMotion)}
+              />
               {showLabel && <span>{copiedLabel}</span>}
             </motion.span>
           ) : (
@@ -204,7 +244,7 @@ export function CopyMorphButton({
               transition={morphTransition}
               className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap will-change-[transform,opacity,filter]"
             >
-              <Copy className={cn("shrink-0", iconClassName)} strokeWidth={1.9} />
+              {idleIcon ?? <Copy className={cn("shrink-0", iconClassName)} strokeWidth={1.9} />}
               {showLabel && <span>{idleLabel}</span>}
             </motion.span>
           )}

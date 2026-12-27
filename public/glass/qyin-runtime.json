@@ -1,0 +1,23 @@
+{
+  "name": "qyin-liquid-glass",
+  "version": "3.0.0",
+  "platform": "web",
+  "components": [
+    "button",
+    "tabs",
+    "slider",
+    "surface"
+  ],
+  "light": false,
+  "files": {
+    "LICENSE-MIT.txt": "7f1234ce6c6ffb1c8ccf42b1e24c5595da4e3545a361da378bf13d22ad8cee56",
+    "glass.css": "b3fc8e3c7d087884f08c54ac113dca2a7e689a176ef035be4b283578b4457376",
+    "core.js": "ce4befb139b563debeaa0a0028fe1f2442f5c02ce9ec81589df56ce0f4b9e4c0",
+    "optics.js": "ab191277b7b871497c608c366db0d002956ac84983808603565f24bf754fcb00",
+    "surface.js": "baa7b849075540c7794738b11a8889b73a25e624a39264de1ac2e9784c6b36a7",
+    "button.js": "475f4083b40af62f7af9d3e0794fdb192230f6b0d9d17ac91e77b88d13df1296",
+    "tabs.js": "da40a555b2e59c7d50c0421efce55f899583b4970da602a47fde1f762c96d796",
+    "track.js": "4e068bbc5f9b9fb8fd79798e29c541653c7e78dd5c04877eb2c2c356017189db",
+    "slider.js": "705493acbdc0d83efbfbdb3cdf22bbdf66be7c48dbfcc81dfef2cb1b20b7b6cb"
+  }
+}

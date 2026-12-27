@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
 import { AuthRedirectHandler } from "@/components/auth/AuthRedirectHandler";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import { I18nProvider } from "@/i18n/context";
 import { Analytics } from "@vercel/analytics/next";
 import "katex/dist/katex.min.css";
@@ -49,11 +50,13 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         suppressHydrationWarning
       >
-        <I18nProvider initialLocale="zh">
-          {children}
-        </I18nProvider>
-        <AuthRedirectHandler />
-        <Toaster />
+        <ThemeProvider>
+          <I18nProvider initialLocale="zh">
+            {children}
+          </I18nProvider>
+          <AuthRedirectHandler />
+          <Toaster />
+        </ThemeProvider>
         <Analytics />
       </body>
     </html>

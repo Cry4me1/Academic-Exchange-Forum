@@ -109,3 +109,262 @@ export function trackPointer120fps(e: React.MouseEvent<HTMLElement>) {
   el.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
   el.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
 }
+
+/**
+ * SSR 安全的减弱动态效果检测
+ * 用于 WAAPI 与原生指针交互的即时降级判断
+ */
+export function prefersReducedMotionNow(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * 渐进式软边界阻尼（源自 UI Moments interaction.mjs）
+ * 拖拽超出边界时提供连续物理阻力而非生硬截断
+ */
+export function rubberBand(
+  value: number,
+  min: number,
+  max: number,
+  limit = 28
+): number {
+  const edge = Math.min(max, Math.max(min, value));
+  const excess = (value - edge) * 0.35;
+  return edge + excess / (1 + Math.abs(excess) / limit);
+}
+
+/**
+ * 触控端轻触觉震动反馈（仅对 touch 指针生效）
+ */
+export function vibrateOnTouch(
+  event?: { pointerType?: string } | null,
+  durationMs = 10
+): void {
+  if (
+    event?.pointerType === "touch" &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.vibrate === "function"
+  ) {
+    navigator.vibrate(durationMs);
+  }
+}
+
+export interface DampedSpringController {
+  readonly value: number[];
+  set: (next: number[]) => void;
+  to: (target: number[], velocity?: number[]) => void;
+  stop: () => void;
+}
+
+/**
+ * 闭式阻尼谐振弹簧控制器（源自 UI Moments interaction.mjs）
+ * 中断时完整保留当前视觉位置与瞬时速度，任意帧率下保持同一物理轨迹
+ */
+export function createDampedSpring(
+  initial: number[],
+  onPaint: (values: number[]) => void,
+  isMotionEnabled: () => boolean = () => !prefersReducedMotionNow()
+): DampedSpringController {
+  let current = initial.slice();
+  let frame = 0;
+
+  const stop = () => {
+    if (frame && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(frame);
+    }
+    frame = 0;
+  };
+
+  const set = (next: number[]) => {
+    stop();
+    current = next.slice();
+    onPaint(current);
+  };
+
+  const to = (target: number[], velocity: number[] = []) => {
+    stop();
+    if (!isMotionEnabled() || typeof requestAnimationFrame !== "function") {
+      set(target);
+      return;
+    }
+    const from = current.slice();
+    const start = performance.now();
+
+    const tick = (now: number) => {
+      const time = Math.max(0, now - start) / 1000;
+      if (!isMotionEnabled() || time >= 0.48) {
+        set(target);
+        return;
+      }
+      const decay = Math.exp(-15 * time);
+      const cos = Math.cos(13 * time);
+      const sin = Math.sin(13 * time);
+      current = target.map((end, index) => {
+        const distance = (from[index] ?? end) - end;
+        const rawSpeed = velocity[index] ?? 0;
+        const speed = Math.min(1100, Math.max(-1100, rawSpeed));
+        return end + decay * (distance * cos + ((speed + 15 * distance) / 13) * sin);
+      });
+      onPaint(current);
+      frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+  };
+
+  return {
+    get value() {
+      return current;
+    },
+    set,
+    to,
+    stop,
+  };
+}
+
+export interface PointerDragEndInfo {
+  released: boolean;
+  vx: number;
+  vy: number;
+}
+
+export interface BindPointerDragOptions {
+  horizontal?: boolean;
+  native?: boolean;
+  start?: (event: PointerEvent) => boolean | void;
+  move?: (event: PointerEvent) => void;
+  end?: (event: Event, info: PointerDragEndInfo) => void;
+}
+
+/**
+ * 统一指针拖拽绑定器（源自 UI Moments interaction.mjs）
+ * - 触控端 7px 方向滞后判定，避免与页面纵向滚动冲突
+ * - 自动 pointer capture、lostpointercapture 目标保护与 100ms 速度采样窗
+ * - 返回清理函数，供 React useEffect 安全卸载
+ */
+export function bindPointerDrag(
+  handle: HTMLElement,
+  options: BindPointerDragOptions
+): () => void {
+  const { horizontal = false, native = false, start, move, end } = options;
+  const view = handle.ownerDocument.defaultView;
+  const doc = handle.ownerDocument;
+  if (!view) return () => undefined;
+
+  let active: AbortController | undefined;
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (active || event.button !== 0 || !event.isPrimary || event.ctrlKey) return;
+    const listeners = new AbortController();
+    const opts = { signal: listeners.signal, capture: true };
+    const origin = event;
+    const pendingTouch = horizontal && event.pointerType === "touch" && !native;
+    let started = false;
+    const samples = [{ x: event.clientX, y: event.clientY, time: event.timeStamp }];
+    active = listeners;
+
+    const begin = () => {
+      if (start?.(origin) === false) return false;
+      started = true;
+      handle.dataset.pointerActive = "";
+      if (!native) {
+        handle.focus({ preventScroll: true });
+        handle.setPointerCapture(origin.pointerId);
+      }
+      return true;
+    };
+
+    const finish = (finishEvent: Event, released = false) => {
+      if (active !== listeners) return;
+      active = undefined;
+      listeners.abort();
+      if (!started) return;
+      delete handle.dataset.pointerActive;
+      if (!native && handle.hasPointerCapture(origin.pointerId)) {
+        handle.releasePointerCapture(origin.pointerId);
+      }
+      const last = samples[samples.length - 1];
+      const first = samples[0];
+      const age = released ? finishEvent.timeStamp - last.time : Infinity;
+      const seconds = Math.max(0.008, (last.time - first.time) / 1000);
+      const weight = Math.max(0, 1 - age / 100);
+      end?.(finishEvent, {
+        released,
+        vx: ((last.x - first.x) * weight) / seconds,
+        vy: ((last.y - first.y) * weight) / seconds,
+      });
+    };
+
+    if (!pendingTouch && !begin()) {
+      finish(event);
+      return;
+    }
+    if (!native && event.pointerType === "mouse") {
+      event.preventDefault();
+    }
+
+    view.addEventListener(
+      "pointermove",
+      (moveEvent) => {
+        if (moveEvent.pointerId !== origin.pointerId) return;
+        if (moveEvent.pointerType === "mouse" && !(moveEvent.buttons & 1)) {
+          finish(moveEvent);
+          return;
+        }
+        if (!started) {
+          const dx = Math.abs(moveEvent.clientX - origin.clientX);
+          const dy = Math.abs(moveEvent.clientY - origin.clientY);
+          if (dy >= 7 && dy >= dx) {
+            finish(moveEvent);
+            return;
+          }
+          if (dx < 7 || dx <= dy) return;
+          if (!begin()) {
+            finish(moveEvent);
+            return;
+          }
+        }
+        const point = {
+          x: moveEvent.clientX,
+          y: moveEvent.clientY,
+          time: moveEvent.timeStamp,
+        };
+        samples.push(point);
+        while (samples.length > 2 && point.time - samples[1].time >= 100) {
+          samples.shift();
+        }
+        move?.(moveEvent);
+      },
+      opts
+    );
+
+    const onUpOrCancel = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId !== origin.pointerId) return;
+      if (upEvent.type === "lostpointercapture" && upEvent.composedPath()[0] !== handle) {
+        return;
+      }
+      finish(upEvent, upEvent.type === "pointerup");
+    };
+
+    view.addEventListener("pointerup", onUpOrCancel, opts);
+    view.addEventListener("pointercancel", onUpOrCancel, opts);
+    view.addEventListener("lostpointercapture", onUpOrCancel, opts);
+    view.addEventListener("contextmenu", (e) => finish(e), {
+      signal: listeners.signal,
+      capture: true,
+    });
+    view.addEventListener("blur", (e) => finish(e), { signal: listeners.signal });
+    view.addEventListener("pagehide", (e) => finish(e), { signal: listeners.signal });
+    doc.addEventListener("visibilitychange", (e) => finish(e), opts);
+  };
+
+  handle.addEventListener("pointerdown", onPointerDown);
+  return () => {
+    handle.removeEventListener("pointerdown", onPointerDown);
+    active?.abort();
+    active = undefined;
+  };
+}

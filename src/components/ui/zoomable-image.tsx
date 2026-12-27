@@ -122,7 +122,7 @@ export function ZoomableImage({
 
                 {/* 悬浮提示角标 */}
                 <div className="absolute top-2.5 right-2.5 opacity-0 group-hover/zoom:opacity-100 transition-opacity duration-200 pointer-events-none z-10">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md text-white text-[11px] font-medium shadow-xl border border-white/15">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-0 bg-black/75 backdrop-blur-xl text-white text-[11px] font-medium shadow-[0_8px_24px_-4px_rgba(0,0,0,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.2)]">
                         <Maximize2 className="h-3 w-3 text-primary" />
                         双击 / 点击全屏
                     </span>
@@ -152,7 +152,7 @@ export function ZoomableImage({
                                         <span className="truncate">{alt || caption || "图片预览"}</span>
                                     </div>
 
-                                    <div className="flex items-center gap-1.5 bg-zinc-900/90 backdrop-blur-md border border-zinc-700/80 rounded-full px-2.5 py-1 shadow-2xl">
+                                    <div className="flex items-center gap-1.5 bg-zinc-900/85 backdrop-blur-2xl border-0 rounded-full px-2.5 py-1 shadow-[0_12px_40px_-4px_rgba(0,0,0,0.6),inset_0_1px_0.5px_rgba(255,255,255,0.16)]">
                                         <button
                                             type="button"
                                             onClick={zoomOut}
@@ -223,7 +223,7 @@ export function ZoomableImage({
                                         <img
                                             src={imageSrc}
                                             alt={alt || "高清大图预览"}
-                                            className="max-h-[82vh] max-w-[92vw] w-auto h-auto object-contain rounded-xl shadow-2xl border border-white/10 bg-zinc-900/40 pointer-events-none"
+                                            className="max-h-[82vh] max-w-[92vw] w-auto h-auto object-contain rounded-2xl border-0 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.75),inset_0_1px_0.5px_rgba(255,255,255,0.12)] bg-zinc-900/40 pointer-events-none"
                                         />
                                     </motion.div>
                                 </div>

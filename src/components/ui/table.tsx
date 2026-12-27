@@ -22,7 +22,7 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      "border-0 border-b border-zinc-200/40 dark:border-zinc-800/40 text-muted-foreground",
+      "border-0 shadow-[inset_0_-1px_0_rgba(0,0,0,0.06)] dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.06)] text-muted-foreground",
       className
     )}
     {...props}
@@ -49,7 +49,7 @@ const TableFooter = React.forwardRef<
   <tfoot
     ref={ref}
     className={cn(
-      "border-0 border-t border-zinc-200/40 dark:border-zinc-800/40 bg-zinc-200/20 dark:bg-white/[0.02] font-medium [&>tr]:last:border-b-0",
+      "border-0 shadow-[inset_0_1px_0_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] bg-zinc-200/20 dark:bg-white/[0.02] font-medium [&>tr]:last:border-b-0",
       className
     )}
     {...props}
