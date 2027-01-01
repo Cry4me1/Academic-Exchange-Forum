@@ -128,10 +128,10 @@ export const SlashAISelector = () => {
             style={{
                 position: "fixed",
                 top: position.top,
-                left: Math.max(16, Math.min(position.left, typeof window !== "undefined" ? window.innerWidth - 460 : position.left)),
+                left: Math.max(16, Math.min(position.left, typeof window !== "undefined" ? window.innerWidth - 496 : position.left)),
                 zIndex: 99999,
             }}
-            className="rounded-2xl border-0 bg-white/88 dark:bg-zinc-900/88 backdrop-blur-2xl shadow-[0_16px_48px_-6px_rgba(0,0,0,0.18),inset_0_1px_1px_rgba(255,255,255,0.92)] dark:shadow-[0_16px_48px_-6px_rgba(0,0,0,0.7),inset_0_1px_0.5px_rgba(255,255,255,0.14)] animate-in fade-in zoom-in-95 duration-200"
+            className="rounded-3xl animate-in fade-in zoom-in-95 duration-200"
         >
             <AISelector
                 open={open}

@@ -4,12 +4,13 @@ import { getMyCredits } from "@/app/(protected)/credits/actions";
 import { Button } from "@/components/ui/button";
 import { Command, CommandInput, CommandList } from "@/components/ui/command";
 import { useCompletion } from "@ai-sdk/react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUp, BrainCircuit, Coins, Lock, Sparkles, Zap } from "lucide-react";
 import { useEditor } from "novel";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { MOTION_SPRINGS } from "@/lib/motion-tokens";
 import AICompletionCommands from "./ai-completion-command";
 import AISelectorCommands from "./ai-selector-commands";
 import { AcademicAiStreamCapsule } from "./AcademicAiStreamCapsule";
@@ -39,6 +40,7 @@ export function AISelector({ onOpenChange, initialOption }: AISelectorProps) {
     const [showDeduction, setShowDeduction] = useState(false);
     const [deductedAmount, setDeductedAmount] = useState<number>(0);
     const prevBalanceRef = useRef<number | null>(null);
+    const prefersReducedMotion = useReducedMotion();
 
     // 加载积分余额与学者等级
     const refreshCredits = useCallback(async () => {
@@ -239,7 +241,7 @@ export function AISelector({ onOpenChange, initialOption }: AISelectorProps) {
     return (
         <Command
             className={cn(
-                "overflow-hidden transition-all duration-300 border-0 bg-white/95 dark:bg-zinc-950/90 backdrop-blur-2xl shadow-[0_20px_50px_-10px_rgba(0,0,0,0.18),inset_0_1px_0.5px_rgba(255,255,255,0.9)] dark:shadow-[0_24px_56px_-10px_rgba(0,0,0,0.7),inset_0_1px_0.5px_rgba(255,255,255,0.12)] rounded-3xl",
+                "overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-0 bg-white/95 dark:bg-zinc-950/90 backdrop-blur-2xl shadow-[0_20px_50px_-10px_rgba(0,0,0,0.18),inset_0_1px_0.5px_rgba(255,255,255,0.9)] dark:shadow-[0_24px_56px_-10px_rgba(0,0,0,0.7),inset_0_1px_0.5px_rgba(255,255,255,0.12)] rounded-3xl",
                 isLoading || hasCompletion ? "w-[400px] sm:w-[480px]" : "w-[360px] sm:w-[410px]"
             )}
         >
@@ -262,7 +264,7 @@ export function AISelector({ onOpenChange, initialOption }: AISelectorProps) {
                             <motion.div
                                 layoutId="ai-model-mode-pill"
                                 className="absolute inset-0 rounded-full bg-white dark:bg-zinc-900 shadow-[0_2px_6px_rgba(0,0,0,0.08),inset_0_1px_0.5px_rgba(255,255,255,0.9)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.15)] -z-10"
-                                transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                                transition={prefersReducedMotion ? { duration: 0.01 } : MOTION_SPRINGS.fluidPill}
                             />
                         )}
                         <Zap className="h-3 w-3 text-amber-500 dark:text-amber-400" />
@@ -285,7 +287,7 @@ export function AISelector({ onOpenChange, initialOption }: AISelectorProps) {
                             <motion.div
                                 layoutId="ai-model-mode-pill"
                                 className="absolute inset-0 rounded-full bg-white dark:bg-zinc-900 shadow-[0_2px_6px_rgba(0,0,0,0.08),inset_0_1px_0.5px_rgba(255,255,255,0.9)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.4),inset_0_1px_0.5px_rgba(255,255,255,0.15)] -z-10"
-                                transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                                transition={prefersReducedMotion ? { duration: 0.01 } : MOTION_SPRINGS.fluidPill}
                             />
                         )}
                         <BrainCircuit className={cn(
@@ -296,12 +298,12 @@ export function AISelector({ onOpenChange, initialOption }: AISelectorProps) {
 
                         {/* 特权标签 / 加锁提示 */}
                         {userLevel < 4 ? (
-                            <span className="flex items-center gap-0.5 px-1 py-0.2 rounded-full bg-zinc-200/80 dark:bg-zinc-700/80 text-[9px] font-mono text-zinc-500 dark:text-zinc-400">
+                            <span className="flex items-center gap-0.5 px-1.5 py-[2px] leading-none rounded-full bg-zinc-200/80 dark:bg-zinc-700/80 text-[9px] font-mono text-zinc-500 dark:text-zinc-400">
                                 <Lock className="h-2 w-2" />
                                 Lv4
                             </span>
                         ) : (
-                            <span className="px-1 py-0.2 rounded-full bg-violet-100 dark:bg-violet-950/60 text-[9px] font-mono font-semibold text-violet-600 dark:text-violet-400">
+                            <span className="px-1.5 py-[2px] leading-none rounded-full bg-violet-100 dark:bg-violet-950/60 text-[9px] font-mono font-semibold text-violet-600 dark:text-violet-400">
                                 Lv4+
                             </span>
                         )}
@@ -347,8 +349,10 @@ export function AISelector({ onOpenChange, initialOption }: AISelectorProps) {
                 </div>
             </div>
 
-            {/* 渐变消融微光缝 */}
-            <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
+            {/* 渐变消融微光缝（生成中由流光天际线统一承接，避免双层横线重叠） */}
+            {!isLoading && (
+                <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-zinc-200/80 dark:via-zinc-800/80 to-transparent" />
+            )}
 
             {/* ====== 核心生成与推演动效视图 ====== */}
             {(isLoading || hasCompletion) && (

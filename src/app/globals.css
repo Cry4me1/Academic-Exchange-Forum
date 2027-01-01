@@ -2132,7 +2132,7 @@ div[data-type="solid-geometry"].ProseMirror-selectednode,
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0.68) 50%,
     transparent 100%
   );
   transform: translate3d(-100%, 0, 0);
@@ -2144,48 +2144,235 @@ div[data-type="solid-geometry"].ProseMirror-selectednode,
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.12) 50%,
     transparent 100%
   );
 }
 
-/* 共享容器基类 */
-.um-loader-base {
-  display: inline-block;
-  position: relative;
-  width: var(--um-size, 18px);
-  height: var(--um-size, 18px);
-  aspect-ratio: 1;
-  color: currentColor;
-  vertical-align: middle;
-}
-
-/* 1. Tide Ring — 潮环 */
 @property --um-sweep {
   syntax: "<percentage>";
   inherits: false;
   initial-value: 28%;
 }
 
-.um-tide-ring .um-track,
-.um-tide-ring .um-arc {
-  position: absolute;
-  inset: 10%;
-  border-radius: 50%;
-  border: max(1.5px, calc(var(--um-size, 18px) * 0.1)) solid currentColor;
-}
+/* 放入 @layer components，避免覆盖 Tailwind v4 的 @layer utilities（如 text-*、opacity-*） */
+@layer components {
+  /* 共享容器基类 */
+  .um-loader-base {
+    display: inline-block;
+    position: relative;
+    width: var(--um-size, 18px);
+    height: var(--um-size, 18px);
+    aspect-ratio: 1;
+    vertical-align: middle;
+  }
 
-.um-tide-ring .um-track {
-  opacity: 0.16;
-}
+  /* 1. Tide Ring — 潮环 */
+  .um-tide-ring .um-track,
+  .um-tide-ring .um-arc {
+    position: absolute;
+    inset: 10%;
+    border-radius: 50%;
+    border: max(1.5px, calc(var(--um-size, 18px) * 0.1)) solid currentColor;
+  }
 
-.um-tide-ring .um-arc {
-  -webkit-mask: conic-gradient(#000 var(--um-sweep), transparent 0);
-  mask: conic-gradient(#000 var(--um-sweep), transparent 0);
-  border-top-color: currentColor;
-  animation:
-    um-tide-sweep var(--um-period, 1.5s) cubic-bezier(0.55, 0.1, 0.35, 0.95) infinite,
-    um-tide-turn calc(var(--um-period, 1.5s) * 1.15) linear infinite;
+  .um-tide-ring .um-track {
+    opacity: 0.16;
+  }
+
+  .um-tide-ring .um-arc {
+    -webkit-mask: conic-gradient(#000 var(--um-sweep), transparent 0);
+    mask: conic-gradient(#000 var(--um-sweep), transparent 0);
+    border-top-color: currentColor;
+    animation:
+      um-tide-sweep var(--um-period, 1.5s) cubic-bezier(0.55, 0.1, 0.35, 0.95) infinite,
+      um-tide-turn calc(var(--um-period, 1.5s) * 1.15) linear infinite;
+  }
+
+  /* 2. Paper Fold — 折纸（学术论文 / AI 审稿签名加载器） */
+  .um-paper-fold {
+    display: inline-grid;
+    place-items: center;
+    perspective: calc(var(--um-size, 24px) * 2.4);
+    transform-style: preserve-3d;
+  }
+
+  .um-paper-fold .um-leaf {
+    grid-area: 1 / 1;
+    width: 56%;
+    height: 66%;
+    border: max(0.75px, calc(var(--um-size, 24px) * 0.04)) solid
+      color-mix(in srgb, currentColor 58%, transparent);
+    border-radius: 14% 22% 18% 12%;
+    background: color-mix(in srgb, currentColor var(--um-ink, 16%), transparent);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
+    transform-origin: 12% 86%;
+    transform: translate(0%, var(--um-shift, 0%)) rotateZ(-28deg) rotateY(0deg);
+    animation: um-open-leaf var(--um-period, 2.2s) cubic-bezier(0.58, 0.03, 0.24, 0.99)
+      var(--um-delay, 0s) infinite;
+  }
+
+  .um-paper-fold .um-leaf-back {
+    --um-shift: 12%;
+    --um-delay: -0.03s;
+    --um-ink: 8%;
+  }
+  .um-paper-fold .um-leaf-middle {
+    --um-shift: 0%;
+    --um-delay: calc(var(--um-period, 2.2s) * -0.065);
+    --um-ink: 16%;
+  }
+  .um-paper-fold .um-leaf-front {
+    --um-shift: -12%;
+    --um-delay: calc(var(--um-period, 2.2s) * -0.13);
+    --um-ink: 28%;
+  }
+
+  .um-paper-fold .um-leaf-front::after {
+    content: "";
+    position: absolute;
+    inset: 22% 22% 58%;
+    border-block: max(0.5px, calc(var(--um-size, 24px) * 0.03)) solid currentColor;
+    opacity: 0.38;
+  }
+
+  /* 3. Dot Field — 点阵波（基于 --um-size 计算间距与内边距，避免百分比相对父容器宽度膨胀） */
+  .um-dot-field {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(var(--um-size, 18px) * 0.12);
+    padding: calc(var(--um-size, 18px) * 0.1);
+  }
+
+  .um-dot-field .um-cell {
+    border-radius: 50%;
+    background: currentColor;
+    aspect-ratio: 1;
+    animation: um-field-wave var(--um-period, 1.35s) ease-in-out infinite;
+  }
+
+  .um-dot-field .um-cell-1 {
+    animation-delay: calc(var(--um-period, 1.35s) * 0.1);
+  }
+  .um-dot-field .um-cell-2 {
+    animation-delay: calc(var(--um-period, 1.35s) * 0.2);
+  }
+  .um-dot-field .um-cell-3 {
+    animation-delay: calc(var(--um-period, 1.35s) * 0.3);
+  }
+  .um-dot-field .um-cell-4 {
+    animation-delay: calc(var(--um-period, 1.35s) * 0.4);
+  }
+
+  /* 4. Orbit Pair — 双星绕行 */
+  .um-orbit-pair .um-path {
+    position: absolute;
+    inset: 18%;
+    border-radius: 50%;
+    border: max(1px, calc(var(--um-size, 20px) * 0.04)) solid currentColor;
+    opacity: 0.2;
+  }
+
+  .um-orbit-pair .um-star {
+    position: absolute;
+    inset: 0;
+    animation: um-pair-turn var(--um-period, 1.4s) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  }
+
+  .um-orbit-pair .um-star::before {
+    content: "";
+    position: absolute;
+    top: 11%;
+    left: 50%;
+    width: 18%;
+    aspect-ratio: 1;
+    margin-left: -9%;
+    border-radius: 50%;
+    background: currentColor;
+    animation: um-pair-size calc(var(--um-period, 1.4s) / 2) ease-in-out infinite;
+  }
+
+  .um-orbit-pair .um-star-b {
+    animation-direction: reverse;
+  }
+
+  /* 5. Signal Return — 信号回转 */
+  .um-signal-return .um-route {
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    clip-path: var(--um-rail);
+    opacity: 0.26;
+  }
+
+  .um-signal-return .um-route-out {
+    --um-rail: polygon(
+      10% 61%,
+      30.5% 61%,
+      57.5% 28%,
+      90% 28%,
+      90% 30%,
+      58.5% 30%,
+      31.5% 63%,
+      10% 63%
+    );
+  }
+
+  .um-signal-return .um-route-back {
+    --um-rail: polygon(
+      10% 72%,
+      39.5% 72%,
+      66.5% 39%,
+      90% 39%,
+      90% 41%,
+      67.5% 41%,
+      40.5% 74%,
+      10% 74%
+    );
+  }
+
+  .um-signal-return .um-terminal {
+    position: absolute;
+    top: var(--um-top);
+    left: var(--um-left);
+    width: 14%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    transform: translate(-50%, -50%);
+    animation: um-return-ping var(--um-period, 2.5s) ease-out var(--um-delay, 0s) infinite;
+  }
+
+  .um-signal-return .um-terminal-start {
+    --um-top: 67.5%;
+    --um-left: 10%;
+    --um-delay: 0s;
+  }
+  .um-signal-return .um-terminal-end {
+    --um-top: 34.5%;
+    --um-left: 90%;
+    --um-delay: calc(var(--um-period, 2.5s) * -0.5);
+  }
+
+  .um-signal-return .um-signal {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 12%;
+    height: 6%;
+    border-radius: 50%;
+    background: currentColor;
+    offset-path: polygon(
+      10% 62%,
+      31% 62%,
+      58% 29%,
+      90% 29%,
+      90% 40%,
+      67% 40%,
+      40% 73%,
+      10% 73%
+    );
+    animation: um-return-trip var(--um-period, 2.5s) linear infinite;
+  }
 }
 
 @keyframes um-tide-sweep {
@@ -2197,100 +2384,15 @@ div[data-type="solid-geometry"].ProseMirror-selectednode,
   to { transform: rotate(1turn); }
 }
 
-/* 2. Paper Fold — 折纸（学术论文 / AI 审稿签名加载器） */
-.um-paper-fold {
-  display: inline-grid;
-  place-items: center;
-  perspective: calc(var(--um-size, 24px) * 1.9);
-  transform-style: preserve-3d;
-}
-
-.um-paper-fold .um-leaf {
-  grid-area: 1 / 1;
-  width: 55%;
-  height: 65%;
-  border: 1px solid currentColor;
-  border-radius: 10% 20% 18% 10%;
-  background: color-mix(in srgb, currentColor var(--um-ink, 25%), transparent);
-  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, currentColor 18%, transparent);
-  transform-origin: 8% 88%;
-  transform: translate(18%, var(--um-shift, 0%)) rotateZ(-38deg) rotateY(0deg);
-  animation: um-open-leaf var(--um-period, 2.2s) cubic-bezier(0.58, 0.03, 0.24, 0.99) var(--um-delay, 0s) infinite;
-}
-
-.um-paper-fold .um-leaf-back { --um-shift: 14%; --um-delay: -0.03s; --um-ink: 20%; }
-.um-paper-fold .um-leaf-middle { --um-shift: 0%; --um-delay: calc(var(--um-period, 2.2s) * -0.065); --um-ink: 38%; }
-.um-paper-fold .um-leaf-front { --um-shift: -14%; --um-delay: calc(var(--um-period, 2.2s) * -0.13); --um-ink: 66%; }
-
-.um-paper-fold .um-leaf-front::after {
-  content: "";
-  position: absolute;
-  inset: 18% 20% 64%;
-  border-block: 1px solid currentColor;
-  opacity: 0.5;
-}
-
 @keyframes um-open-leaf {
-  0%, 15%, 90%, 100% { transform: translate(18%, var(--um-shift)) rotateZ(-38deg) rotateY(0deg); }
-  49% { transform: translate(22%, calc(var(--um-shift) * 1.55 - 12%)) rotateZ(-52deg) rotateY(-68deg); }
-  72% { transform: translate(18%, var(--um-shift)) rotateZ(-34deg) rotateY(8deg); }
+  0%, 15%, 90%, 100% { transform: translate(0%, var(--um-shift)) rotateZ(-28deg) rotateY(0deg); }
+  49% { transform: translate(6%, calc(var(--um-shift) * 1.45 - 8%)) rotateZ(-40deg) rotateY(-60deg); }
+  72% { transform: translate(0%, var(--um-shift)) rotateZ(-24deg) rotateY(6deg); }
 }
-
-/* 3. Dot Field — 点阵波 */
-.um-dot-field {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10%;
-  padding: 12%;
-}
-
-.um-dot-field .um-cell {
-  border-radius: 50%;
-  background: currentColor;
-  aspect-ratio: 1;
-  animation: um-field-wave var(--um-period, 1.35s) ease-in-out infinite;
-}
-
-.um-dot-field .um-cell-1 { animation-delay: calc(var(--um-period, 1.35s) * 0.1); }
-.um-dot-field .um-cell-2 { animation-delay: calc(var(--um-period, 1.35s) * 0.2); }
-.um-dot-field .um-cell-3 { animation-delay: calc(var(--um-period, 1.35s) * 0.3); }
-.um-dot-field .um-cell-4 { animation-delay: calc(var(--um-period, 1.35s) * 0.4); }
 
 @keyframes um-field-wave {
   0%, 60%, 100% { transform: scale(0.45); opacity: 0.32; }
   25% { transform: scale(1); opacity: 1; }
-}
-
-/* 4. Orbit Pair — 双星绕行 */
-.um-orbit-pair .um-path {
-  position: absolute;
-  inset: 18%;
-  border-radius: 50%;
-  border: max(1px, calc(var(--um-size, 20px) * 0.04)) solid currentColor;
-  opacity: 0.2;
-}
-
-.um-orbit-pair .um-star {
-  position: absolute;
-  inset: 0;
-  animation: um-pair-turn var(--um-period, 1.4s) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-
-.um-orbit-pair .um-star::before {
-  content: "";
-  position: absolute;
-  top: 11%;
-  left: 50%;
-  width: 18%;
-  aspect-ratio: 1;
-  margin-left: -9%;
-  border-radius: 50%;
-  background: currentColor;
-  animation: um-pair-size calc(var(--um-period, 1.4s) / 2) ease-in-out infinite;
-}
-
-.um-orbit-pair .um-star-b {
-  animation-direction: reverse;
 }
 
 @keyframes um-pair-turn {
@@ -2300,49 +2402,6 @@ div[data-type="solid-geometry"].ProseMirror-selectednode,
 @keyframes um-pair-size {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(0.55); }
-}
-
-/* 5. Signal Return — 信号回转 */
-.um-signal-return .um-route {
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  clip-path: var(--um-rail);
-  opacity: 0.26;
-}
-
-.um-signal-return .um-route-out {
-  --um-rail: polygon(10% 61%, 30.5% 61%, 57.5% 28%, 90% 28%, 90% 30%, 58.5% 30%, 31.5% 63%, 10% 63%);
-}
-
-.um-signal-return .um-route-back {
-  --um-rail: polygon(10% 72%, 39.5% 72%, 66.5% 39%, 90% 39%, 90% 41%, 67.5% 41%, 40.5% 74%, 10% 74%);
-}
-
-.um-signal-return .um-terminal {
-  position: absolute;
-  top: var(--um-top);
-  left: var(--um-left);
-  width: 14%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid currentColor;
-  transform: translate(-50%, -50%);
-  animation: um-return-ping var(--um-period, 2.5s) ease-out var(--um-delay, 0s) infinite;
-}
-
-.um-signal-return .um-terminal-start { --um-top: 67.5%; --um-left: 10%; --um-delay: 0s; }
-.um-signal-return .um-terminal-end { --um-top: 34.5%; --um-left: 90%; --um-delay: calc(var(--um-period, 2.5s) * -0.5); }
-
-.um-signal-return .um-signal {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 12%;
-  height: 6%;
-  border-radius: 50%;
-  background: currentColor;
-  offset-path: polygon(10% 62%, 31% 62%, 58% 29%, 90% 29%, 90% 40%, 67% 40%, 40% 73%, 10% 73%);
-  animation: um-return-trip var(--um-period, 2.5s) linear infinite;
 }
 
 @keyframes um-return-trip {
