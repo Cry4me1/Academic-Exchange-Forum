@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/login-form";
-import { getRegistrationMode } from "@/lib/invite/service";
+import { getCachedRegistrationMode } from "@/lib/cache";
 import { Loader2 } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// 使用 ISR 缓存并在后台修改系统设置时通过 revalidateTag("system-settings") 即时失效
+export const revalidate = 60;
 
 export default async function LoginPage() {
-    const registrationMode = await getRegistrationMode();
+    const registrationMode = await getCachedRegistrationMode();
 
     return (
         <Suspense

@@ -469,15 +469,17 @@ export async function getPosts(options: {
         const { filter = "latest", page = 1, limit = 10 } = options;
         const supabase = await createClient();
 
-        let user = null;
-        try {
-            const { data } = await supabase.auth.getUser();
-            user = data?.user || null;
-        } catch {
-            // 容错：即使无用户会话也不中断帖子获取
-        }
-
         const offset = (page - 1) * limit;
+
+        // 并行获取当前用户与专栏导读排除列表，消除多余串行 RTT
+        const [userResult, excludedResult] = await Promise.all([
+            supabase.auth.getUser().catch(() => ({ data: { user: null } })),
+            Promise.resolve(supabase.rpc("get_feed_excluded_collection_post_ids")).catch((filterErr) => {
+                console.warn("[getPosts] 获取专栏排除文章列表异常，降级显示:", filterErr);
+                return { data: null };
+            }),
+        ]);
+        const user = userResult?.data?.user || null;
 
         let query = supabase
             .from("posts")
@@ -512,14 +514,9 @@ export async function getPosts(options: {
             .eq("review_status", "approved");
 
         // 若专栏作者设置了“主页仅展示导读文章”，则从主页流中排除该专栏内非导读的后续篇章
-        try {
-            const { data: excludedRows } = await supabase.rpc("get_feed_excluded_collection_post_ids");
-            const excludedIds = (excludedRows || []).map((r: any) => r.post_id).filter(Boolean);
-            if (excludedIds.length > 0) {
-                query = query.not("id", "in", `(${excludedIds.join(",")})`);
-            }
-        } catch (filterErr) {
-            console.warn("[getPosts] 获取专栏排除文章列表异常，降级显示:", filterErr);
+        const excludedIds = ((excludedResult as any)?.data || []).map((r: any) => r.post_id).filter(Boolean);
+        if (excludedIds.length > 0) {
+            query = query.not("id", "in", `(${excludedIds.join(",")})`);
         }
 
         query = query.range(offset, offset + limit - 1);

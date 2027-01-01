@@ -24,7 +24,6 @@ import {
 import { CopyMorphButton } from "@/components/ui/copy-morph-button";
 import { OdometerNumber } from "@/components/ui/odometer-number";
 import katex from "katex";
-import "katex/dist/katex.min.css";
 import { cn } from "@/lib/utils";
 import {
     AlgorithmStep,

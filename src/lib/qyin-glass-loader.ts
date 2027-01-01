@@ -25,7 +25,7 @@ function ensureStylesheet(): void {
     document.head.appendChild(link);
 }
 
-function loadScriptSequential(src: string): Promise<void> {
+function loadScriptOrdered(src: string): Promise<void> {
     return new Promise((resolve, reject) => {
         const existing = document.querySelector<HTMLScriptElement>(
             `script[data-qyin-src="${src}"]`
@@ -35,14 +35,21 @@ function loadScriptSequential(src: string): Promise<void> {
                 resolve();
                 return;
             }
-            existing.addEventListener("load", () => resolve(), { once: true });
-            existing.addEventListener("error", () => reject(new Error(`加载失败: ${src}`)), {
-                once: true,
-            });
-            return;
+            if (existing.dataset.failed === "true") {
+                existing.remove();
+            } else {
+                existing.addEventListener("load", () => resolve(), { once: true });
+                existing.addEventListener(
+                    "error",
+                    () => reject(new Error(`加载失败: ${src}`)),
+                    { once: true }
+                );
+                return;
+            }
         }
         const script = document.createElement("script");
         script.src = src;
+        // async = false：浏览器并行下载全部脚本，但严格按插入顺序依次执行
         script.async = false;
         script.dataset.qyinSrc = src;
         script.addEventListener(
@@ -55,7 +62,10 @@ function loadScriptSequential(src: string): Promise<void> {
         );
         script.addEventListener(
             "error",
-            () => reject(new Error(`加载失败: ${src}`)),
+            () => {
+                script.dataset.failed = "true";
+                reject(new Error(`加载失败: ${src}`));
+            },
             { once: true }
         );
         document.head.appendChild(script);
@@ -68,7 +78,7 @@ function detectDocumentTheme(): QyinTheme {
 }
 
 /**
- * SSR 安全、幂等按序加载 Qyin Liquid Glass 3.0 网页运行库
+ * SSR 安全、幂等并行下载且按序执行 Qyin Liquid Glass 3.0 网页运行库
  * 默认配置全站统一的 soft 柔和 + 均衡磨砂（material: 0.72, quality: "auto"）。
  */
 export function loadQyinGlass(theme?: QyinTheme): Promise<QyinGlassAPI | null> {
@@ -83,9 +93,7 @@ export function loadQyinGlass(theme?: QyinTheme): Promise<QyinGlassAPI | null> {
     if (!loadPromise) {
         loadPromise = (async () => {
             ensureStylesheet();
-            for (const src of SCRIPT_ORDER) {
-                await loadScriptSequential(src);
-            }
+            await Promise.all(SCRIPT_ORDER.map(loadScriptOrdered));
             const api = window.QyinGlass ?? null;
             if (api) {
                 api.configure({

@@ -143,10 +143,39 @@ const nextConfig: NextConfig = {
                 },
               ],
             },
+            {
+              // Qyin 液态玻璃引擎静态资源缓存（避免 EdgeOne/浏览器每次回源校验）
+              source: "/glass/:path*",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "public, max-age=86400, stale-while-revalidate=604800",
+                },
+              ],
+            },
+            {
+              // 提示音等静态音频缓存
+              source: "/sounds/:path*",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "public, max-age=604800, stale-while-revalidate=2592000",
+                },
+              ],
+            },
           ]
         : [
             {
               source: "/_next/static/:path*",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "no-store, must-revalidate",
+                },
+              ],
+            },
+            {
+              source: "/glass/:path*",
               headers: [
                 {
                   key: "Cache-Control",

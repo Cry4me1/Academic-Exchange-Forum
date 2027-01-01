@@ -2,7 +2,7 @@
 @plugin "@tailwindcss/typography";
 @source "../../node_modules/novel";
 @import "tw-animate-css";
-@import "katex/dist/katex.min.css";
+/* katex.min.css 已在 src/app/layout.tsx 全局引入，避免 PostCSS/Tailwind 重复解析 */
 /* 使用自定义 One Dark Pro 风格代码高亮主题 */
 
 @custom-variant dark (&:is(.dark *));

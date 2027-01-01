@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -10,8 +11,8 @@ interface PageProps {
     params: Promise<{ id: string }>;
 }
 
-// 获取帖子详情
-async function getPost(id: string) {
+// 获取帖子详情（使用 React.cache 保证 generateMetadata 与页面主体共享同一次数据库查询）
+const getPost = cache(async (id: string) => {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
@@ -62,7 +63,7 @@ async function getPost(id: string) {
     }
 
     return post;
-}
+});
 
 // 辅助函数：从富文本 JSON 或纯文本中安全提取描述纯文本
 function extractTextFromJSONContent(content: any): string {
@@ -146,50 +147,50 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 async function getComments(postId: string) {
     const supabase = await createClient();
 
-    // 获取顶级评论
-    const { data: topLevelComments, error } = await supabase
-        .from("comments")
-        .select(`
-            *,
-            author:profiles!author_id (
-                id,
-                username,
-                avatar_url,
-                vip_level,
-                special_title,
-                badges,
-                is_verified,
-                auth_provider
-            )
-        `)
-        .eq("post_id", postId)
-        .is("parent_id", null)
-        .order("created_at", { ascending: false });
+    // 并行拉取顶级评论与全部回复，消除串行往返
+    const [{ data: topLevelComments, error }, { data: replies }] = await Promise.all([
+        supabase
+            .from("comments")
+            .select(`
+                *,
+                author:profiles!author_id (
+                    id,
+                    username,
+                    avatar_url,
+                    vip_level,
+                    special_title,
+                    badges,
+                    is_verified,
+                    auth_provider
+                )
+            `)
+            .eq("post_id", postId)
+            .is("parent_id", null)
+            .order("created_at", { ascending: false }),
+        supabase
+            .from("comments")
+            .select(`
+                *,
+                author:profiles!author_id (
+                    id,
+                    username,
+                    avatar_url,
+                    vip_level,
+                    special_title,
+                    badges,
+                    is_verified,
+                    auth_provider
+                )
+            `)
+            .eq("post_id", postId)
+            .not("parent_id", "is", null)
+            .order("created_at", { ascending: true }),
+    ]);
 
     if (error) {
         console.error("Failed to fetch comments:", JSON.stringify(error, null, 2));
         return [];
     }
-
-    // 获取所有回复
-    const { data: replies } = await supabase
-        .from("comments")
-        .select(`
-            *,
-            author:profiles!author_id (
-                id,
-                username,
-                avatar_url,
-                vip_level,
-                special_title,
-                badges,
-                is_verified,
-                auth_provider
-            )
-        `)
-        .eq("post_id", postId)
-        .not("parent_id", "is", null)
-        .order("created_at", { ascending: true });
 
     // 构建所有评论映射，支持嵌套多层回复（如 AI 回复子评论）顺藤摸瓜追溯至顶级根评论
     const allCommentsMap = new Map();
@@ -336,22 +337,25 @@ async function getPostCollections(postId: string) {
 
         const collectionIds = Array.from(new Set(colPosts.map((cp) => cp.collection_id)));
 
-        // 2. 获取专栏详情（公开专栏或当前作者专栏）
-        const { data: collections, error: collectionsError } = await supabase
-            .from("collections")
-            .select("id, name, description, cover_url, cover_style, is_public, post_count, follower_count, view_count, author_id, only_show_lead_post_in_feed, lead_post_id, created_at, updated_at")
-            .in("id", collectionIds);
+        // 2 & 3. 并行获取专栏详情与各专栏下的所有篇目关联（仅依赖 collectionIds）
+        const [
+            { data: collections, error: collectionsError },
+            { data: allColPosts, error: allColError },
+        ] = await Promise.all([
+            supabase
+                .from("collections")
+                .select("id, name, description, cover_url, cover_style, is_public, post_count, follower_count, view_count, author_id, only_show_lead_post_in_feed, lead_post_id, created_at, updated_at")
+                .in("id", collectionIds),
+            supabase
+                .from("collection_posts")
+                .select("collection_id, post_id, position")
+                .in("collection_id", collectionIds)
+                .order("position", { ascending: true }),
+        ]);
 
         if (collectionsError || !collections || collections.length === 0) {
             return [];
         }
-
-        // 3. 批量获取各专栏下的所有篇目关联（按 position 升序）
-        const { data: allColPosts, error: allColError } = await supabase
-            .from("collection_posts")
-            .select("collection_id, post_id, position")
-            .in("collection_id", collectionIds)
-            .order("position", { ascending: true });
 
         const postsByCollectionId = new Map<string, Array<{ id: string; title: string; position: number; created_at: string }>>();
 
@@ -443,25 +447,6 @@ export default async function PostDetailPage({ params }: PageProps) {
         return <PublicPostPreview post={post} collections={collections} />;
     }
 
-    const comments = await getComments(id).catch(e => {
-        console.error("Failed to fetch comments:", e);
-        return [];
-    });
-
-    // 获取用户互动状态和评论点赞状态
-    const [interactionStatus, commentLikeStatus] = await Promise.all([
-        getPostInteractionStatus(id),
-        getCommentLikeStatus(
-            comments.flatMap((c: { id: string; replies?: { id: string }[] }) => [
-                c.id,
-                ...(c.replies?.map((r: { id: string }) => r.id) || []),
-            ])
-        ),
-    ]);
-
-    // 增加阅读量（非阻塞）
-    incrementViewCount(id);
-
     // 提取当前帖子所属专栏的所有篇目 ID，用于严格去重
     const collectionPostIds = Array.from(
         new Set(
@@ -469,8 +454,23 @@ export default async function PostDetailPage({ params }: PageProps) {
         )
     );
 
-    // 获取作者其他文章（过滤同专栏）、共创者、反向引用以及行间学术批注
-    const [authorOtherPosts, coAuthors, backlinks, initialAnnotations] = await Promise.all([
+    // 增加阅读量（非阻塞）
+    incrementViewCount(id);
+
+    // 并行拉取评论、互动状态、作者其他文章、共创者、反向引用以及行间学术批注，压平串行瀑布流
+    const [
+        comments,
+        interactionStatus,
+        authorOtherPosts,
+        coAuthors,
+        backlinks,
+        initialAnnotations,
+    ] = await Promise.all([
+        getComments(id).catch(e => {
+            console.error("Failed to fetch comments:", e);
+            return [];
+        }),
+        getPostInteractionStatus(id),
         getAuthorOtherPosts(post.author_id, id, collectionPostIds),
         getCoAuthors(id),
         getBacklinks(id),
@@ -480,7 +480,16 @@ export default async function PostDetailPage({ params }: PageProps) {
         }),
     ]);
 
-    const originLabRoom = await getOriginLabRoom(post, coAuthors);
+    const commentIds = comments.flatMap((c: { id: string; replies?: { id: string }[] }) => [
+        c.id,
+        ...(c.replies?.map((r: { id: string }) => r.id) || []),
+    ]);
+
+    // 仅保留确实依赖上一步结果的两次轻量查询，并并行执行
+    const [commentLikeStatus, originLabRoom] = await Promise.all([
+        getCommentLikeStatus(commentIds),
+        getOriginLabRoom(post, coAuthors),
+    ]);
 
     return (
         <PostDetailClient
